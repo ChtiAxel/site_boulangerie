@@ -1,10 +1,17 @@
+from pathlib import Path
+
 import pytest
+from alembic.config import Config
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session
 
+from alembic import command
+from app.auth import models as _auth_models  # noqa: F401
+from app.catalog import models as _catalog_models  # noqa: F401
 from app.config import get_settings
 from app.db import Base, get_db
+from app.hours import models as _hours_models  # noqa: F401
 from app.main import create_app
 
 KEEP_TABLES = {"allergens"}
@@ -12,8 +19,11 @@ KEEP_TABLES = {"allergens"}
 
 @pytest.fixture(scope="session")
 def engine():
-    eng = create_engine(get_settings().test_database_url, pool_pre_ping=True)
-    # Task 2 adds `alembic upgrade head` here.
+    url = get_settings().test_database_url
+    cfg = Config(str(Path(__file__).resolve().parent.parent / "alembic.ini"))
+    cfg.set_main_option("sqlalchemy.url", url.replace("%", "%%"))
+    command.upgrade(cfg, "head")
+    eng = create_engine(url, pool_pre_ping=True)
     yield eng
     eng.dispose()
 
