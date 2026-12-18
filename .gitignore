@@ -1,1 +1,9 @@
 .superpowers/
+.env
+__pycache__/
+node_modules/
+dist/
+/media/
+test-results/
+.pytest_cache/
+.ruff_cache/
