@@ -14,6 +14,7 @@ from app.catalog.schemas import (
     ProductSummary,
     TagIn,
 )
+from app.media.storage import delete_photo
 from app.timeutil import today_paris
 
 MEDIA_PREFIX = "/media/products"
@@ -269,8 +270,11 @@ def update_product(db: Session, p: Product, data: ProductIn) -> Product:
 
 
 def delete_product(db: Session, p: Product) -> None:
+    key = p.photo_key
     db.delete(p)
     db.commit()
+    if key:
+        delete_photo(key)
 
 
 def set_sold_out(db: Session, p: Product, sold_out: bool, today: date) -> Product:

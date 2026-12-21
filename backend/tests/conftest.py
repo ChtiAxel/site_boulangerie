@@ -39,6 +39,16 @@ def db(engine):
             conn.execute(text(f"TRUNCATE {quoted} RESTART IDENTITY CASCADE"))
 
 
+@pytest.fixture(autouse=True)
+def media_dir(tmp_path, monkeypatch):
+    """Every test writes media to a temporary directory, never to /data/media."""
+    d = tmp_path / "media"
+    monkeypatch.setenv("MEDIA_DIR", str(d))
+    get_settings.cache_clear()
+    yield d
+    get_settings.cache_clear()
+
+
 @pytest.fixture
 def client(db):
     app = create_app()

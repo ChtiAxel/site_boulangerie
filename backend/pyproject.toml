@@ -11,6 +11,8 @@ dependencies = [
   "alembic>=1.13",
   "tzdata",
   "pwdlib[argon2]>=0.2",
+  "pillow>=10.4",
+  "python-multipart>=0.0.9",
 ]
 
 [project.optional-dependencies]
@@ -34,4 +36,4 @@ target-version = "py312"
 select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.flake8-bugbear]
-extend-immutable-calls = ["fastapi.Depends"]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.File", "fastapi.Form"]
