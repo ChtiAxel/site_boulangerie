@@ -25,10 +25,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    command: >
-      sh -c 'if [ "$$APP_ENV" = "dev" ]; then
-      exec uvicorn app.main:create_app --factory --host 0.0.0.0 --port 8000 --reload;
-      else exec uvicorn app.main:create_app --factory --host 0.0.0.0 --port 8000; fi'
+    command: ["sh", "entrypoint.sh"]
 
 volumes:
   pgdata:

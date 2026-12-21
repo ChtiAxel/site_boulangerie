@@ -5,4 +5,4 @@ COPY pyproject.toml ./
 RUN mkdir app && touch app/__init__.py && pip install --no-cache-dir -e ".[dev]" && rm -rf app
 COPY . .
 EXPOSE 8000
-CMD ["uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "entrypoint.sh"]

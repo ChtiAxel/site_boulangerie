@@ -362,3 +362,16 @@ def delete_tag(db: Session, t: Tag) -> None:
     db.execute(delete(ProductTag).where(ProductTag.tag_id == t.id))
     db.delete(t)
     db.commit()
+
+
+def list_credits(db: Session) -> list[str]:
+    """Distinct photo credits of published products that have a photo, sorted."""
+    rows = db.scalars(
+        select(Product.photo_credit).where(
+            Product.published.is_(True),
+            Product.photo_key.is_not(None),
+            Product.photo_credit.is_not(None),
+            Product.photo_credit != "",
+        )
+    )
+    return sorted(set(rows))

@@ -58,3 +58,8 @@ def product(slug: str, db: Session = Depends(get_db), today: date = Depends(get_
 @router.get("/showcase", response_model=list[ProductSummary])
 def showcase(db: Session = Depends(get_db), today: date = Depends(get_today)):
     return service.showcase(db, today)
+
+
+@router.get("/credits", response_model=list[str])
+def credits(db: Session = Depends(get_db)):
+    return service.list_credits(db)
