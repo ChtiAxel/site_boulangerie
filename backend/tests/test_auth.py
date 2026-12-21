@@ -110,3 +110,19 @@ def test_ensure_admin_updates_password(client, db):
 def test_ensure_admin_refuses_empty_password(db):
     with pytest.raises(ValueError):
         ensure_admin(db, EMAIL, "")
+
+
+def test_password_change_revokes_sessions(client, db):
+    ensure_admin(db, EMAIL, PASSWORD)
+    login(client)
+    assert client.get("/api/auth/me").status_code == 200
+    ensure_admin(db, EMAIL, "autre-mdp")
+    assert client.get("/api/auth/me").status_code == 401
+    assert db.query(AdminSession).count() == 0
+
+
+def test_unchanged_password_keeps_sessions(client, db):
+    ensure_admin(db, EMAIL, PASSWORD)
+    login(client)
+    ensure_admin(db, EMAIL, PASSWORD)
+    assert client.get("/api/auth/me").status_code == 200

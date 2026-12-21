@@ -2,10 +2,10 @@ import hashlib
 import secrets
 
 from pwdlib import PasswordHash
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
-from app.auth.models import AdminUser
+from app.auth.models import AdminSession, AdminUser
 
 _hasher = PasswordHash.recommended()
 
@@ -36,5 +36,7 @@ def ensure_admin(db: Session, email: str, password: str) -> AdminUser:
         db.add(user)
     elif not verify_password(password, user.password_hash):
         user.password_hash = hash_password(password)
+        # Rotating the password revokes every existing session.
+        db.execute(delete(AdminSession).where(AdminSession.user_id == user.id))
     db.commit()
     return user
