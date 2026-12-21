@@ -1,7 +1,6 @@
 import re
 
-import pytest
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, FastAPI
 from fastapi.testclient import TestClient
 
 from app.auth.deps import require_admin
@@ -37,7 +36,7 @@ def test_me_requires_auth(client):
 
 
 def test_detection_flags_unprotected_router(db):
-    app = create_app()
+    app = FastAPI()
     open_router = APIRouter(prefix="/api/admin/x")
     open_router.get("/{item_id}")(lambda item_id: {"id": item_id})
     app.include_router(open_router)
@@ -47,7 +46,7 @@ def test_detection_flags_unprotected_router(db):
 
 
 def test_detection_passes_protected_router(db):
-    app = create_app()
+    app = FastAPI()
     guarded = APIRouter(prefix="/api/admin/y", dependencies=[Depends(require_admin)])
     guarded.get("/{item_id}")(lambda item_id: {"id": item_id})
     guarded.post("")(lambda: {})
@@ -59,6 +58,5 @@ def test_detection_passes_protected_router(db):
 
 def test_all_admin_routes_require_auth(db):
     checked, bad = admin_violations(create_app(), db)
+    assert checked > 0
     assert bad == []
-    if checked == 0:
-        pytest.skip("aucune route /api/admin pour l'instant")
