@@ -10,6 +10,7 @@ dependencies = [
   "pydantic-settings>=2.4",
   "alembic>=1.13",
   "tzdata",
+  "pwdlib[argon2]>=0.2",
 ]
 
 [project.optional-dependencies]
@@ -31,3 +32,6 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends"]
