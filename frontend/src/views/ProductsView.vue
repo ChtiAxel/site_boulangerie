@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { api } from '@/api/client'
+import { ApiError, api } from '@/api/client'
 import type { Allergen, Category, ProductSummary, Tag } from '@/api/types'
 import AllergenBadges from '@/components/AllergenBadges.vue'
 import PriceTag from '@/components/PriceTag.vue'
@@ -15,6 +15,7 @@ const tags = ref<Tag[]>([])
 const allergens = ref<Allergen[]>([])
 const products = ref<ProductSummary[]>([])
 const state = ref<'loading' | 'ready' | 'error'>('loading')
+const staleFilter = ref(false)
 
 const filters = computed<Filters>(() => filtersFromQuery(route.query))
 const hasFilters = computed(
@@ -63,15 +64,23 @@ let seq = 0
 async function load() {
   const mine = ++seq
   state.value = 'loading'
+  staleFilter.value = false
   try {
     const list = await api.get<ProductSummary[]>('/products', filtersToQuery(filters.value))
     if (mine !== seq) return
     products.value = list
     state.value = 'ready'
-  } catch {
+  } catch (e) {
     if (mine !== seq) return
+    // 422: a shared link still carries a category/tag/allergen that no longer exists.
+    staleFilter.value = e instanceof ApiError && e.status === 422
     state.value = 'error'
   }
+}
+
+function retry() {
+  void loadReference()
+  void load()
 }
 
 async function loadReference() {
@@ -151,8 +160,18 @@ watch(() => route.fullPath, load, { immediate: true })
 
     <section class="results" :aria-busy="state === 'loading' ? 'true' : undefined">
       <p v-if="state === 'error'" class="notice">
-        Les produits n’ont pas pu être chargés. Vérifiez votre connexion puis réessayez.
-        <button type="button" class="action" @click="load">Réessayer</button>
+        <template v-if="staleFilter">Ce filtre n’existe plus.</template>
+        <template v-else>
+          Les produits n’ont pas pu être chargés. Vérifiez votre connexion puis réessayez.
+        </template>
+        <span class="actions">
+          <button v-if="!staleFilter" type="button" class="action" @click="retry">
+            Réessayer
+          </button>
+          <button v-if="hasFilters" type="button" class="action" @click="reset">
+            Effacer les filtres
+          </button>
+        </span>
       </p>
       <p v-else-if="state === 'loading' && !products.length" class="notice">
         Chargement des produits…
@@ -370,6 +389,12 @@ legend {
 .tags li :deep(.allergens) {
   padding-left: 0.75rem;
 }
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}
 .notice {
   display: grid;
   justify-items: center;
@@ -382,8 +407,9 @@ legend {
 @media (max-width: 40rem) {
   .chips {
     flex-wrap: nowrap;
-    margin-inline: calc(var(--space-4) * -1);
-    padding: 0 var(--space-4) var(--space-1);
+    /* vertical padding gives the focus ring room inside the scroll box */
+    margin: -8px calc(var(--space-4) * -1);
+    padding: 8px var(--space-4);
     overflow-x: auto;
     scrollbar-width: none;
   }
