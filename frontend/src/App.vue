@@ -38,4 +38,13 @@ body.menu-open {
 main:focus {
   outline: none;
 }
+/* Fill the viewport so the footer sits at the bottom of short pages. */
+#app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+#app > main {
+  flex: 1 0 auto;
+}
 </style>
