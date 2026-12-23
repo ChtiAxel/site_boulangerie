@@ -2,7 +2,7 @@ from datetime import timedelta
 
 import pytest
 
-from app.auth.models import AdminSession
+from app.auth.models import AdminSession, AdminUser
 from app.auth.security import ensure_admin, hash_password, verify_password
 from app.timeutil import now_paris
 
@@ -126,3 +126,58 @@ def test_unchanged_password_keeps_sessions(client, db):
     login(client)
     ensure_admin(db, EMAIL, PASSWORD)
     assert client.get("/api/auth/me").status_code == 200
+
+
+def test_new_admin_email_replaces_the_account(client, db):
+    ensure_admin(db, EMAIL, PASSWORD)
+    login(client)
+    ensure_admin(db, "nouveau@example.com", "autre-mdp")
+    assert db.query(AdminUser).count() == 1
+    assert db.query(AdminSession).count() == 0
+    assert login(client, PASSWORD).status_code == 401
+    assert login(client, "autre-mdp", "nouveau@example.com").status_code == 204
+
+
+def test_several_admins_collapse_to_one(client, db):
+    db.add_all(
+        [
+            AdminUser(email="a@example.com", password_hash=hash_password("x")),
+            AdminUser(email="b@example.com", password_hash=hash_password("y")),
+        ]
+    )
+    db.commit()
+    for u in db.query(AdminUser).all():
+        expires = now_paris() + timedelta(days=1)
+        db.add(AdminSession(token_hash=f"t{u.id}", user_id=u.id, expires_at=expires))
+    db.commit()
+    ensure_admin(db, "c@example.com", "pw-c")
+    rows = db.query(AdminUser).all()
+    assert [u.email for u in rows] == ["c@example.com"]
+    assert db.query(AdminSession).count() == 0
+    assert login(client, "pw-c", "c@example.com").status_code == 204
+
+
+def test_login_email_is_case_insensitive(client, admin):
+    assert login(client, email=EMAIL.upper()).status_code == 204
+
+
+def test_ensure_admin_stores_email_lowercased(client, db):
+    ensure_admin(db, "Boulanger@Example.COM", PASSWORD)
+    assert db.query(AdminUser).one().email == "boulanger@example.com"
+    ensure_admin(db, "BOULANGER@example.com", PASSWORD)
+    assert db.query(AdminUser).count() == 1
+
+
+@pytest.mark.parametrize("field", ["email", "password"])
+def test_login_nul_byte_is_never_500(client, admin, field):
+    body = {"email": EMAIL, "password": PASSWORD}
+    body[field] = "a\x00b"
+    r = client.post("/api/auth/login", json=body)
+    assert r.status_code in (401, 422)
+
+
+@pytest.mark.parametrize("field", ["email", "password"])
+def test_login_overlong_is_422(client, admin, field):
+    body = {"email": EMAIL, "password": PASSWORD}
+    body[field] = "a" * 256
+    assert client.post("/api/auth/login", json=body).status_code == 422

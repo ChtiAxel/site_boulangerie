@@ -27,16 +27,33 @@ def hash_token(token: str) -> str:
 
 
 def ensure_admin(db: Session, email: str, password: str) -> AdminUser:
-    """Create the admin if missing; otherwise re-hash and update a differing password."""
+    """Keep exactly one admin, with this e-mail (stored lowercase) and password.
+
+    A changed e-mail renames the existing account instead of adding a second one;
+    extra accounts are deleted. Any change of identity or password revokes sessions.
+    """
     if not password:
         raise ValueError("Le mot de passe administrateur est vide")
-    user = db.scalar(select(AdminUser).where(AdminUser.email == email))
+    email = email.strip().lower()
+    users = list(db.scalars(select(AdminUser).order_by(AdminUser.id)))
+    user = next((u for u in users if u.email.lower() == email), None) or (
+        users[0] if users else None
+    )
+    for extra in users:
+        if extra is not user:
+            db.execute(delete(AdminSession).where(AdminSession.user_id == extra.id))
+            db.delete(extra)
     if user is None:
         user = AdminUser(email=email, password_hash=hash_password(password))
         db.add(user)
-    elif not verify_password(password, user.password_hash):
-        user.password_hash = hash_password(password)
-        # Rotating the password revokes every existing session.
-        db.execute(delete(AdminSession).where(AdminSession.user_id == user.id))
+    else:
+        changed = user.email != email
+        if changed:
+            user.email = email
+        if not verify_password(password, user.password_hash):
+            user.password_hash = hash_password(password)
+            changed = True
+        if changed:
+            db.execute(delete(AdminSession).where(AdminSession.user_id == user.id))
     db.commit()
     return user

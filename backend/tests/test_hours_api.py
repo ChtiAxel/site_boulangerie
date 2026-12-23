@@ -115,13 +115,18 @@ def test_weekly_malformed_gives_generic_french(admin_client):
     assert r.json() == {"detail": "Données invalides"}
 
 
-def test_adjacent_slots_allowed(admin_client):
+def test_touching_slots_refused(admin_client):
     body = weekly_body()
     body[2]["slots"] = [
         {"opens": "07:00", "closes": "12:00"},
         {"opens": "12:00", "closes": "14:00"},
     ]
-    assert admin_client.put("/api/admin/hours/weekly", json=body).status_code == 200
+    r = admin_client.put("/api/admin/hours/weekly", json=body)
+    assert r.status_code == 422
+    assert r.json() == {
+        "detail": "Les plages horaires d'un même jour ne doivent pas se chevaucher "
+        "ni se toucher"
+    }
 
 
 # ---- exceptions ----

@@ -95,3 +95,11 @@ def test_no_slots_at_all_gives_no_next_opening():
     s = compute_status(at(2026, 12, 15, 10), {}, [])
     assert not s.is_open
     assert s.next_opening is None
+
+
+def test_today_paris_uses_the_paris_calendar_day():
+    from datetime import UTC
+
+    from app.timeutil import today_paris
+
+    assert today_paris(datetime(2026, 12, 23, 23, 30, tzinfo=UTC)) == date(2026, 12, 24)

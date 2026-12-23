@@ -86,6 +86,11 @@ export function slotsProblem(slots: Slot[]): string | null {
     if (ordered[i].opens < ordered[i - 1].closes) {
       return 'Les deux plages horaires se chevauchent.'
     }
+    // Back-to-back slots are one slot: refused like the API does.
+    // Keep in sync with check_slots() in backend/app/hours/schemas.py.
+    if (ordered[i].opens === ordered[i - 1].closes) {
+      return 'Les deux plages horaires se touchent : fusionnez-les en une seule.'
+    }
   }
   return null
 }

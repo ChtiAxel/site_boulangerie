@@ -1,8 +1,8 @@
 from datetime import timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
-from pydantic import BaseModel
-from sqlalchemy import delete, select
+from pydantic import BaseModel, Field
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.auth.deps import COOKIE_NAME, require_admin
@@ -18,8 +18,8 @@ router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 
 class LoginIn(BaseModel):
-    email: str
-    password: str
+    email: str = Field(max_length=255)
+    password: str = Field(max_length=255)
 
 
 class MeOut(BaseModel):
@@ -40,7 +40,10 @@ def login(
     ip = request.client.host if request.client else "unknown"
     if limiter.is_limited(ip, body.email):
         raise HTTPException(429, "Trop de tentatives, réessayez dans 15 minutes")
-    user = db.scalar(select(AdminUser).where(AdminUser.email == body.email))
+    if "\x00" in body.email or "\x00" in body.password:  # PostgreSQL rejects NUL
+        limiter.record_failure(ip, body.email)
+        raise HTTPException(401, "Identifiants incorrects")
+    user = db.scalar(select(AdminUser).where(func.lower(AdminUser.email) == body.email.lower()))
     if user is None or not verify_password(body.password, user.password_hash):
         limiter.record_failure(ip, body.email)
         raise HTTPException(401, "Identifiants incorrects")

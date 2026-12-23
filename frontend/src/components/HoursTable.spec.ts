@@ -37,6 +37,8 @@ describe('HoursTable', () => {
     expect(rows[2].classes()).toContain('is-today')
     expect(rows[2].attributes('aria-current')).toBe('date')
     expect(rows[2].get('th').text()).toContain('Aujourd’hui')
+    // a space keeps the day name and the marker apart for screen readers
+    expect(rows[2].get('th').text()).toBe('Mercredi Aujourd’hui')
     expect(w.findAll('.is-today')).toHaveLength(1)
   })
 

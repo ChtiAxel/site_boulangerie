@@ -201,3 +201,15 @@ def test_key_stored_on_product(admin_client, product, db):
     r = upload(admin_client, product["id"], img_bytes(500, 500))
     p = db.scalar(select(Product))
     assert p.photo_key == key_of(r)
+
+
+def test_mpo_phone_jpeg_is_accepted(admin_client, product, media_dir):
+    buf = io.BytesIO()
+    Image.new("RGB", (1200, 900), "red").save(
+        buf, format="MPO", save_all=True, append_images=[Image.new("RGB", (1200, 900), "blue")]
+    )
+    r = upload(admin_client, product["id"], buf.getvalue(), name="photo.jpg", ctype="image/jpeg")
+    assert r.status_code == 200, r.text
+    names = files(media_dir)
+    assert len(names) == 3
+    assert all(n.endswith(".webp") for n in names)

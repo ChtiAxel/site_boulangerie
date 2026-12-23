@@ -68,7 +68,7 @@ Remettre les données de démonstration à zéro (catalogue, horaires, photos) :
 docker compose exec api python -m app.cli reset-demo
 ```
 
-Si une dépendance change dans `package.json` ou `pyproject.toml`, `docker compose up --build` la prend en compte.
+Si une dépendance change dans `pyproject.toml`, `docker compose up --build` suffit. Pour `package.json`, utiliser `docker compose up --build -V` : l'option `-V` renouvelle le volume anonyme `node_modules`, qui sinon garde les anciens paquets.
 
 Arrêter la pile :
 
@@ -125,6 +125,13 @@ docker compose -p boulangerie_e2e -f docker-compose.yml -f docker-compose.e2e.ym
 ```
 
 L'intégration continue (`.github/workflows/ci.yml`) lance trois jobs : `api` (ruff, pytest), `web` (ESLint, typecheck, Vitest, build) et `e2e` (pile Compose complète puis Playwright).
+
+## Avant un déploiement
+
+- Limiteur de connexions : il lit l'adresse du client telle que la voit l'API. Derrière un proxy, déclarer l'adresse IP du proxy de confiance (sinon toutes les tentatives viennent d'une seule IP, ou l'IP est falsifiable).
+- Mettre `COOKIE_SECURE=true` (site servi en HTTPS uniquement).
+- Les sessions expirées ne sont pas purgées automatiquement : prévoir une purge périodique de la table des sessions.
+- La mémoire du limiteur (en processus) n'est pas bornée : prévoir une limite ou un stockage externe si l'API est exposée à Internet.
 
 ## Photos
 

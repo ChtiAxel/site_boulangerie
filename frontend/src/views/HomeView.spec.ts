@@ -126,4 +126,41 @@ describe('HomeView', () => {
     w = await mountHome()
     expect(w.find('#vitrine').text()).toContain('n’a pas pu être chargée')
   })
+
+  it('reloads the showcase and today hours when the Paris date changes', async () => {
+    vi.useFakeTimers()
+    try {
+      mockApi()
+      const w = await mountHome()
+      expect(w.text()).toContain('Mercredi 23 décembre')
+      const calls = (path: string) =>
+        vi.mocked(api.get).mock.calls.filter((c) => c[0] === path).length
+      expect(calls('/showcase')).toBe(1)
+
+      // same day: the poll asks for the status but does not reload the showcase
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect(calls('/status')).toBe(2)
+      expect(calls('/showcase')).toBe(1)
+
+      // midnight passed: the next check sees a new date
+      mockApi({
+        '/status': {
+          ...status([{ opens: '07:00', closes: '13:00' }]),
+          today: { date: '2026-12-24', slots: [{ opens: '07:00', closes: '13:00' }], label: null },
+        },
+      })
+      await vi.advanceTimersByTimeAsync(60_000)
+      await flushPromises()
+      expect(calls('/showcase')).toBe(2)
+      expect(w.text()).toContain('Jeudi 24 décembre')
+
+      // unmounting stops the timer
+      w.unmount()
+      vi.mocked(api.get).mockClear()
+      await vi.advanceTimersByTimeAsync(120_000)
+      expect(api.get).not.toHaveBeenCalled()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
 })

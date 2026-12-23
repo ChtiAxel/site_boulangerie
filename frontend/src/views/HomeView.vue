@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { api } from '@/api/client'
 import type { Category, ProductSummary, Status } from '@/api/types'
 import DevantureHero from '@/components/DevantureHero.vue'
@@ -42,6 +42,31 @@ function goToShowcase() {
   showcaseTitle.value?.focus({ preventScroll: true })
 }
 
+async function loadShowcase() {
+  try {
+    showcase.value = await api.get<ProductSummary[]>('/showcase')
+    showcaseState.value = 'ready'
+  } catch {
+    // keep the products already shown if a refresh fails
+    if (!showcase.value.length) showcaseState.value = 'error'
+  }
+}
+
+// The shop window changes at midnight (Paris): check the date once a minute and
+// reload the showcase and today's hours as soon as the API reports a new day.
+const CHECK_EVERY_MS = 60_000
+let timer: ReturnType<typeof setInterval> | undefined
+async function checkDate() {
+  try {
+    const st = await api.get<Status>('/status')
+    const changed = status.value !== null && st.today.date !== status.value.today.date
+    status.value = st
+    if (changed) await loadShowcase()
+  } catch {
+    // transient network error: try again at the next tick
+  }
+}
+
 onMounted(async () => {
   const [sc, st, cat] = await Promise.allSettled([
     api.get<ProductSummary[]>('/showcase'),
@@ -56,7 +81,9 @@ onMounted(async () => {
   }
   if (st.status === 'fulfilled') status.value = st.value
   if (cat.status === 'fulfilled') categories.value = cat.value
+  timer = setInterval(checkDate, CHECK_EVERY_MS)
 })
+onBeforeUnmount(() => clearInterval(timer))
 </script>
 
 <template>

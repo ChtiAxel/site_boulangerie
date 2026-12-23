@@ -28,7 +28,8 @@ const rows = computed(() =>
         :aria-current="r.today ? 'date' : undefined"
       >
         <th scope="row">
-          {{ r.name }}<span v-if="r.today" class="today">Aujourd’hui</span>
+          {{ r.name }}
+          <span v-if="r.today" class="today">Aujourd’hui</span>
         </th>
         <td>
           <template v-for="(slot, i) in r.slots" :key="slot"

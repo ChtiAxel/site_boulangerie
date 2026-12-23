@@ -10,7 +10,8 @@ from app.config import get_settings
 
 WIDTHS = (480, 960, 1600)
 QUALITY = 82
-ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP"}
+# MPO is what Pillow reports for phone "multi-picture" JPEGs: first frame is a normal JPEG.
+ALLOWED_FORMATS = {"JPEG", "MPO", "PNG", "WEBP"}
 MAX_PIXELS = 40_000_000  # decompression-bomb guard
 
 

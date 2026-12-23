@@ -69,6 +69,11 @@ describe('ProductView', () => {
     expect(document.title).toBe('Croissant pur beurre — Au Pain de Dunkerque')
   })
 
+  it('does not leave a dangling comma in the alt when the portion is empty', async () => {
+    const { w } = await mountAt(detail({ portion: '' }))
+    expect(w.get('img').attributes('alt')).toBe('Croissant pur beurre')
+  })
+
   it('says so when no allergen applies', async () => {
     const { w } = await mountAt(detail({ allergens: [] }))
     expect(w.text()).toContain('Aucun allergène réglementaire')

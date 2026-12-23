@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { exceptionDates, formatSlots, weekdayOf } from './hours'
+import { exceptionDates, formatSlots, slotsProblem, weekdayOf } from './hours'
 
 describe('formatSlots', () => {
   it('joins slots with a middle dot', () => {
@@ -40,5 +40,32 @@ describe('weekdayOf', () => {
     expect(weekdayOf('2026-12-21')).toBe(0)
     expect(weekdayOf('2026-12-23')).toBe(2)
     expect(weekdayOf('2026-12-27')).toBe(6)
+  })
+})
+
+describe('slotsProblem', () => {
+  it('accepts separate slots', () => {
+    expect(
+      slotsProblem([
+        { opens: '07:00', closes: '13:00' },
+        { opens: '15:30', closes: '19:30' },
+      ]),
+    ).toBeNull()
+  })
+  it('refuses overlapping slots', () => {
+    expect(
+      slotsProblem([
+        { opens: '07:00', closes: '12:00' },
+        { opens: '11:00', closes: '14:00' },
+      ]),
+    ).toBe('Les deux plages horaires se chevauchent.')
+  })
+  it('refuses back-to-back slots', () => {
+    expect(
+      slotsProblem([
+        { opens: '07:00', closes: '12:00' },
+        { opens: '12:00', closes: '14:00' },
+      ]),
+    ).toBe('Les deux plages horaires se touchent : fusionnez-les en une seule.')
   })
 })

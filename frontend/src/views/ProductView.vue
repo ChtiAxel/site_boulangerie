@@ -75,7 +75,7 @@ onBeforeUnmount(() => seq++)
           <ProductPhoto
             v-if="item.photo"
             :photo="item.photo"
-            :alt="`${item.name}, ${item.portion}`"
+            :alt="[item.name, item.portion].filter(Boolean).join(', ')"
             sizes="(min-width: 60rem) 36rem, 100vw"
             eager
           />
@@ -306,7 +306,8 @@ h1 {
   background: color-mix(in srgb, var(--cream) 62%, var(--green));
 }
 .price.is-struck {
-  opacity: 0.75;
+  /* 4.7:1 on the dimmed tag (0.75 gave 3.3:1, under WCAG AA) */
+  opacity: 0.95;
 }
 .price.is-struck::after {
   content: '';

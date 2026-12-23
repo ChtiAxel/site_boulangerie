@@ -27,9 +27,16 @@ def check_slots(slots: list[SlotIO]) -> list[SlotIO]:
         raise ValueError("Pas plus de 2 plages horaires par jour")
     ordered = sorted(slots, key=lambda s: s.opens)
     for a, b in zip(ordered, ordered[1:], strict=False):
+        # Touching slots (b.opens == a.closes) are refused too: they are one slot.
+        # Keep in sync with slotsProblem() in frontend/src/lib/hours.ts.
         if b.opens < a.closes:
             raise ValueError(
                 "Les plages horaires d'un même jour ne doivent pas se chevaucher"
+            )
+        if b.opens == a.closes:
+            raise ValueError(
+                "Les plages horaires d'un même jour ne doivent pas se chevaucher "
+                "ni se toucher"
             )
     return ordered
 

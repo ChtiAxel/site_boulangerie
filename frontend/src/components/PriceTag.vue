@@ -159,7 +159,8 @@ const price = computed(() => splitPrice(props.product.price_cents))
   background: color-mix(in srgb, var(--cream) 62%, var(--green));
 }
 .is-sold-out .price {
-  opacity: 0.75;
+  /* 4.7:1 on the dimmed tag (0.75 gave 3.3:1, under WCAG AA) */
+  opacity: 0.95;
 }
 .is-sold-out .price::after {
   /* one stroke across euros and cents, like a pen line on the tag */
