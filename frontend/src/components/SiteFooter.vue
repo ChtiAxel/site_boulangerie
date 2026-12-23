@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { api } from '@/api/client'
+import { SHOP } from '@/lib/shop'
 
 const credits = ref<string[]>([])
 const creditLine = computed(() =>
@@ -21,8 +22,10 @@ onMounted(async () => {
     <div class="inner">
       <div class="cols">
         <div>
-          <p class="name">Au Pain de Dunkerque</p>
-          <address>Rue de l’Écluse<br />Quartier du Jeu de Mail, Dunkerque</address>
+          <p class="name">{{ SHOP.name }}</p>
+          <address>
+            {{ SHOP.street }}<br />{{ SHOP.district }}, {{ SHOP.city }}
+          </address>
         </div>
         <nav aria-label="Pied de page">
           <RouterLink to="/produits">Nos produits</RouterLink>

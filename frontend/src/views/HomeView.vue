@@ -5,6 +5,7 @@ import type { Category, ProductSummary, Status } from '@/api/types'
 import DevantureHero from '@/components/DevantureHero.vue'
 import PriceTag from '@/components/PriceTag.vue'
 import { formatTime } from '@/lib/format'
+import { heroPhoto } from '@/lib/photos'
 
 const showcase = ref<ProductSummary[]>([])
 const showcaseState = ref<'loading' | 'ready' | 'error'>('loading')
@@ -17,11 +18,7 @@ const sorted = computed(() =>
   [...showcase.value].sort((a, b) => Number(a.sold_out) - Number(b.sold_out)),
 )
 
-// Prefer a bread for the shop window, else any featured photo.
-const heroPhoto = computed(() => {
-  const withPhoto = showcase.value.filter((p) => p.photo)
-  return (withPhoto.find((p) => p.category.slug === 'pains') ?? withPhoto[0])?.photo ?? null
-})
+const hero = computed(() => heroPhoto(showcase.value))
 
 const todaySlots = computed(() =>
   (status.value?.today.slots ?? []).map((s) => `${formatTime(s.opens)} – ${formatTime(s.closes)}`),
@@ -64,7 +61,7 @@ onMounted(async () => {
 
 <template>
   <div class="home">
-    <DevantureHero :photo="heroPhoto" @showcase="goToShowcase" />
+    <DevantureHero :photo="hero" @showcase="goToShowcase" />
 
     <section
       id="vitrine"
