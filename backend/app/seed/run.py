@@ -100,15 +100,15 @@ def _populate_catalogue(db: Session, new_keys: list[str]) -> None:
     db.flush()
 
 
-def _run(db: Session, today: date) -> None:
+def _run(db: Session, today: date, wipe: bool) -> None:
     old_keys: list[str] = []
     new_keys: list[str] = []
     try:
         old_keys = list(
             db.scalars(select(Product.photo_key).where(Product.photo_key.is_not(None)))
         )
-        # Also clears leftover categories, tags and hours so a start-up seed cannot collide.
-        _wipe(db)
+        if wipe:
+            _wipe(db)
         _populate_catalogue(db, new_keys)
         _populate_hours(db, today)
         db.commit()
@@ -122,13 +122,14 @@ def _run(db: Session, today: date) -> None:
 
 
 def seed_if_empty(db: Session, today: date | None = None) -> bool:
-    """Seed the demo content when the catalogue is empty. Returns whether it seeded."""
-    if db.scalar(select(func.count()).select_from(Product)):
-        return False
-    _run(db, today or today_paris())
+    """Seed demo content only if products, categories, tags and hours are all empty."""
+    for model in (Product, Category, Tag, WeeklySlot, ScheduleException):
+        if db.scalar(select(func.count()).select_from(model)):
+            return False
+    _run(db, today or today_paris(), wipe=False)
     return True
 
 
 def reset_demo(db: Session, today: date | None = None) -> None:
     """Replace catalogue, tags, hours and exceptions (and their photos) with the demo content."""
-    _run(db, today or today_paris())
+    _run(db, today or today_paris(), wipe=True)

@@ -14,7 +14,10 @@ from app.media import storage
 from app.seed import data, run
 from app.seed.run import next_christmas_eve, reset_demo, seed_if_empty
 
-CREDIT_FORMAT = re.compile(r"^.+, (CC0|CC BY(-SA)? \d\.\d|Domaine public), via Wikimedia Commons$")
+CREDIT_FORMAT = re.compile(
+    r"^.+, (CC0|CC BY(-SA)? \d\.\d|Domaine public), via Wikimedia Commons"
+    r" \((recadrée, )?adaptée\)$"
+)
 
 
 def count(db, model):
@@ -47,6 +50,18 @@ def test_seed_does_nothing_when_a_product_exists(db):
     db.commit()
     assert seed_if_empty(db) is False
     assert count(db, Product) == 1
+
+
+def test_seed_never_overwrites_baker_data(db):
+    from datetime import time
+
+    db.add(WeeklySlot(weekday=2, opens=time(8, 0), closes=time(12, 0)))
+    db.add(Category(name="Ma catégorie", slug="ma-categorie"))
+    db.commit()
+    assert seed_if_empty(db) is False
+    assert count(db, Product) == 0
+    assert count(db, Category) == 1
+    assert count(db, WeeklySlot) == 1
 
 
 def test_seeded_allergens_are_valid_codes(db):

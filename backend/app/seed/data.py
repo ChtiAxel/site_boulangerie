@@ -46,6 +46,8 @@ def _p(
     commons_title,
     featured=False,
 ):
+    # CC BY / CC BY-SA: say the photo was modified (all are re-encoded; one is also cropped).
+    change = "recadrée, adaptée" if photo == "sandwich-jambon-beurre" else "adaptée"
     return {
         "name": name,
         "category": category,
@@ -56,7 +58,7 @@ def _p(
         "allergens": allergens,
         "tags": tags,
         "photo": f"{photo}.jpg",
-        "credit": f"{author}, {licence}, via Wikimedia Commons",
+        "credit": f"{author}, {licence}, via Wikimedia Commons ({change})",
         "source_url": _commons(commons_title),
         "featured": featured,
     }
