@@ -31,7 +31,12 @@ describe('App layout', () => {
     document.body.innerHTML = ''
     vi.spyOn(api, 'get').mockImplementation(async (path: string) => {
       if (path === '/credits') return ['Photo A', 'Photo B'] as never
-      return { is_open: false, closes_at: null, next_opening: null, today: { date: '', slots: [], label: null } } as never
+      return {
+        is_open: false,
+        closes_at: null,
+        next_opening: null,
+        today: { date: '', slots: [], label: null },
+      } as never
     })
   })
 

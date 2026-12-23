@@ -72,7 +72,9 @@ function fill(p: ProductAdmin) {
 }
 
 function detail(e: unknown): string {
-  return e instanceof ApiError ? e.detail : 'Une erreur est survenue. Réessayez dans un instant.'
+  return e instanceof ApiError
+    ? e.detail
+    : 'Une erreur est survenue. Réessayez dans un instant.'
 }
 
 onMounted(async () => {
@@ -149,7 +151,11 @@ async function submit() {
     let saved: ProductAdmin
     try {
       saved = productId.value
-        ? await api.send<ProductAdmin>('PUT', `/admin/products/${productId.value}`, payload)
+        ? await api.send<ProductAdmin>(
+            'PUT',
+            `/admin/products/${productId.value}`,
+            payload,
+          )
         : await api.send<ProductAdmin>('POST', '/admin/products', payload)
     } catch (e) {
       if (!unauthorized(e)) error.value = detail(e)
@@ -268,7 +274,12 @@ async function submit() {
       <fieldset v-if="tags.length" class="wide checks">
         <legend>Étiquettes</legend>
         <label v-for="t in tags" :key="t.id" class="check">
-          <input v-model="form.tag_ids" type="checkbox" :name="`tag-${t.id}`" :value="t.id" />
+          <input
+            v-model="form.tag_ids"
+            type="checkbox"
+            :name="`tag-${t.id}`"
+            :value="t.id"
+          />
           {{ t.name }}
         </label>
       </fieldset>
@@ -302,7 +313,12 @@ async function submit() {
         <legend>Photo</legend>
         <div class="photo-row">
           <div class="frame">
-            <img v-if="previewUrl" class="preview" :src="previewUrl" alt="Aperçu de la photo choisie" />
+            <img
+              v-if="previewUrl"
+              class="preview"
+              :src="previewUrl"
+              alt="Aperçu de la photo choisie"
+            />
             <ProductPhoto
               v-else-if="currentPhoto"
               :photo="currentPhoto"
@@ -313,7 +329,9 @@ async function submit() {
           </div>
           <div class="photo-fields">
             <div class="field">
-              <label for="photo">{{ currentPhoto ? 'Remplacer la photo' : 'Envoyer une photo' }}</label>
+              <label for="photo">{{
+                currentPhoto ? 'Remplacer la photo' : 'Envoyer une photo'
+              }}</label>
               <input
                 id="photo"
                 type="file"
@@ -324,7 +342,9 @@ async function submit() {
               />
               <p id="photo-hint" class="hint">JPEG, PNG ou WebP, 5 Mo maximum.</p>
               <div role="alert">
-                <p v-if="photoError" id="photo-error" class="field-error">{{ photoError }}</p>
+                <p v-if="photoError" id="photo-error" class="field-error">
+                  {{ photoError }}
+                </p>
               </div>
             </div>
             <div class="field">
@@ -337,7 +357,9 @@ async function submit() {
                 :disabled="!file"
                 aria-describedby="credit-hint"
               />
-              <p id="credit-hint" class="hint">Le crédit s’enregistre avec une nouvelle photo.</p>
+              <p id="credit-hint" class="hint">
+                Le crédit s’enregistre avec une nouvelle photo.
+              </p>
             </div>
           </div>
         </div>

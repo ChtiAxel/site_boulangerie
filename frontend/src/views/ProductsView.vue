@@ -23,7 +23,10 @@ const staleFilter = ref(false)
 
 const filters = computed<Filters>(() => filtersFromQuery(route.query))
 const hasFilters = computed(
-  () => !!filters.value.category || filters.value.tags.length > 0 || filters.value.without.length > 0,
+  () =>
+    !!filters.value.category ||
+    filters.value.tags.length > 0 ||
+    filters.value.without.length > 0,
 )
 
 const count = computed(() => {
@@ -71,7 +74,10 @@ async function load() {
   state.value = 'loading'
   staleFilter.value = false
   try {
-    const list = await api.get<ProductSummary[]>('/products', filtersToQuery(filters.value))
+    const list = await api.get<ProductSummary[]>(
+      '/products',
+      filtersToQuery(filters.value),
+    )
     if (mine !== seq) return
     products.value = list
     state.value = 'ready'
@@ -159,7 +165,12 @@ onBeforeUnmount(() => seq++)
 
       <div class="status-row">
         <p class="count" aria-live="polite">{{ state === 'ready' ? count : '' }}</p>
-        <button v-if="hasFilters && products.length" type="button" class="reset" @click="reset">
+        <button
+          v-if="hasFilters && products.length"
+          type="button"
+          class="reset"
+          @click="reset"
+        >
           Effacer les filtres
         </button>
       </div>

@@ -17,7 +17,8 @@ async function logout() {
     await auth.logout()
     await router.push(LOGIN_PATH)
   } catch {
-    logoutError.value = 'La déconnexion a échoué. Vérifiez votre connexion puis réessayez.'
+    logoutError.value =
+      'La déconnexion a échoué. Vérifiez votre connexion puis réessayez.'
   } finally {
     leaving.value = false
   }

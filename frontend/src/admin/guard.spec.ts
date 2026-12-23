@@ -12,7 +12,16 @@ describe('safeRedirect', () => {
     expect(safeRedirect('/admin/produits?x=1')).toBe('/admin/produits?x=1')
   })
   it('rejects everything else', () => {
-    for (const bad of ['//evil.example', 'https://evil.example', '/produits', '/adminx', '', undefined, ['/admin'], '/\\admin'])
+    for (const bad of [
+      '//evil.example',
+      'https://evil.example',
+      '/produits',
+      '/adminx',
+      '',
+      undefined,
+      ['/admin'],
+      '/\\admin',
+    ])
       expect(safeRedirect(bad as never)).toBeNull()
   })
 })

@@ -10,7 +10,13 @@ const hours: Hours = {
   weekly: [
     { weekday: 0, slots: [] },
     { weekday: 1, slots: [{ opens: '07:00', closes: '19:00' }] },
-    { weekday: 2, slots: [{ opens: '07:00', closes: '12:30' }, { opens: '15:00', closes: '19:00' }] },
+    {
+      weekday: 2,
+      slots: [
+        { opens: '07:00', closes: '12:30' },
+        { opens: '15:00', closes: '19:00' },
+      ],
+    },
     { weekday: 3, slots: [{ opens: '07:00', closes: '19:00' }] },
     { weekday: 4, slots: [{ opens: '07:00', closes: '19:00' }] },
     { weekday: 5, slots: [{ opens: '07:00', closes: '19:00' }] },
@@ -52,7 +58,9 @@ describe('HoursAdmin', () => {
     expect(rows).toHaveLength(7)
     expect(rows[0].text()).toContain('Lundi')
     expect(rows[6].text()).toContain('Dimanche')
-    expect((rows[0].get('input[type=checkbox]').element as HTMLInputElement).checked).toBe(true)
+    expect(
+      (rows[0].get('input[type=checkbox]').element as HTMLInputElement).checked,
+    ).toBe(true)
     expect(rows[2].findAll('input[type=time]')).toHaveLength(4)
   })
 
@@ -63,7 +71,11 @@ describe('HoursAdmin', () => {
     await w.get('form').trigger('submit')
     await flushPromises()
     expect(send).toHaveBeenCalledTimes(1)
-    const [method, path, body] = send.mock.calls[0] as [string, string, { weekday: number; slots: unknown[] }[]]
+    const [method, path, body] = send.mock.calls[0] as [
+      string,
+      string,
+      { weekday: number; slots: unknown[] }[],
+    ]
     expect([method, path]).toEqual(['PUT', '/admin/hours/weekly'])
     expect(body).toHaveLength(7)
     expect(body[0]).toEqual({ weekday: 0, slots: [] })
@@ -98,7 +110,9 @@ describe('HoursAdmin', () => {
 
   it('shows the API detail when saving fails', async () => {
     const { ApiError } = await import('@/api/client')
-    vi.spyOn(api, 'send').mockRejectedValue(new ApiError(422, 'Les 7 jours doivent être renseignés'))
+    vi.spyOn(api, 'send').mockRejectedValue(
+      new ApiError(422, 'Les 7 jours doivent être renseignés'),
+    )
     const { w } = await mountPage()
     await w.get('[data-day="3"] input[type=time]').setValue('08:00')
     await w.get('form').trigger('submit')

@@ -29,7 +29,9 @@ const valid = computed(() => problems.value.every((p) => p === null))
 function fail(e: unknown) {
   if (unauthorized(e)) return
   error.value =
-    e instanceof ApiError ? e.detail : 'Une erreur est survenue. Réessayez dans un instant.'
+    e instanceof ApiError
+      ? e.detail
+      : 'Une erreur est survenue. Réessayez dans un instant.'
 }
 
 function apply(h: Hours) {
@@ -62,7 +64,9 @@ function addSlot(d: Day) {
   const last = d.slots[d.slots.length - 1]
   // Second slot: start after the first one ends, when there is room before midnight.
   d.slots.push(
-    last && last.closes < '19:00' ? { opens: last.closes, closes: '19:00' } : { ...DEFAULT_SLOT },
+    last && last.closes < '19:00'
+      ? { opens: last.closes, closes: '19:00' }
+      : { ...DEFAULT_SLOT },
   )
 }
 function removeSlot(d: Day, i: number) {
@@ -91,7 +95,8 @@ async function save() {
   }
 }
 
-const LEAVE = 'Des modifications ne sont pas enregistrées. Quitter cette page quand même ?'
+const LEAVE =
+  'Des modifications ne sont pas enregistrées. Quitter cette page quand même ?'
 onBeforeRouteLeave(() => {
   if (dirty.value && !window.confirm(LEAVE)) return false
 })
@@ -112,8 +117,8 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', onUnload))
       <h1>Horaires</h1>
     </header>
     <p class="admin-muted intro">
-      Horaires habituels de la semaine. Pour un jour férié ou des vacances, utilisez la page
-      « Exceptions ».
+      Horaires habituels de la semaine. Pour un jour férié ou des vacances, utilisez la
+      page « Exceptions ».
     </p>
 
     <div role="alert" class="admin-msg">

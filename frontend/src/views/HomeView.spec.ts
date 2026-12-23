@@ -87,7 +87,9 @@ describe('HomeView', () => {
   it("shows today's hours and the category links", async () => {
     mockApi()
     const w = await mountHome()
-    expect(w.find('.today-hours').text()).toContain('Aujourd’hui : 7h00 – 13h00 · 15h30 – 19h30')
+    expect(w.find('.today-hours').text()).toContain(
+      'Aujourd’hui : 7h00 – 13h00 · 15h30 – 19h30',
+    )
     const links = w.findAll('.categories a').map((a) => a.attributes('href'))
     expect(links).toEqual([
       '/produits?category=pains',
@@ -146,7 +148,11 @@ describe('HomeView', () => {
       mockApi({
         '/status': {
           ...status([{ opens: '07:00', closes: '13:00' }]),
-          today: { date: '2026-12-24', slots: [{ opens: '07:00', closes: '13:00' }], label: null },
+          today: {
+            date: '2026-12-24',
+            slots: [{ opens: '07:00', closes: '13:00' }],
+            label: null,
+          },
         },
       })
       await vi.advanceTimersByTimeAsync(60_000)

@@ -36,7 +36,10 @@ async function mountList() {
   })
   await router.push('/admin/produits')
   await router.isReady()
-  const w = mount(ProductsAdmin, { global: { plugins: [router] }, attachTo: document.body })
+  const w = mount(ProductsAdmin, {
+    global: { plugins: [router] },
+    attachTo: document.body,
+  })
   wrappers.push(w)
   await flushPromises()
   return { w, router }
@@ -48,8 +51,19 @@ describe('ProductsAdmin', () => {
     document.body.innerHTML = ''
     items = [
       admin({ id: 1, name: 'Baguette', position: 0 }),
-      admin({ id: 2, name: 'Pain complet', position: 1, published: false, featured: false }),
-      admin({ id: 3, name: 'Croissant', category_id: 2, category: { slug: 'viennoiseries', name: 'Viennoiseries' } }),
+      admin({
+        id: 2,
+        name: 'Pain complet',
+        position: 1,
+        published: false,
+        featured: false,
+      }),
+      admin({
+        id: 3,
+        name: 'Croissant',
+        category_id: 2,
+        category: { slug: 'viennoiseries', name: 'Viennoiseries' },
+      }),
     ]
     vi.spyOn(api, 'get').mockImplementation(async (path: string) => {
       if (path === '/admin/products') return items as never
@@ -81,7 +95,9 @@ describe('ProductsAdmin', () => {
     const sw = w.get('button[role="switch"][aria-label*="Croissant"]')
     expect(sw.attributes('aria-checked')).toBe('false')
     await sw.trigger('click')
-    expect(send).toHaveBeenCalledWith('PUT', '/admin/products/3/sold-out', { sold_out: true })
+    expect(send).toHaveBeenCalledWith('PUT', '/admin/products/3/sold-out', {
+      sold_out: true,
+    })
     expect(sw.attributes('aria-checked')).toBe('true') // before the API answers
     resolve(admin({ id: 3, sold_out: true }))
     await flushPromises()
@@ -113,12 +129,18 @@ describe('ProductsAdmin', () => {
 
   it('disables the first up and last down buttons', async () => {
     const { w } = await mountList()
-    expect(w.get('button[aria-label="Monter Baguette"]').attributes('disabled')).toBeDefined()
-    expect(w.get('button[aria-label="Descendre Pain complet"]').attributes('disabled')).toBeDefined()
+    expect(
+      w.get('button[aria-label="Monter Baguette"]').attributes('disabled'),
+    ).toBeDefined()
+    expect(
+      w.get('button[aria-label="Descendre Pain complet"]').attributes('disabled'),
+    ).toBeDefined()
   })
 
   it('restores the order when saving it fails', async () => {
-    vi.spyOn(api, 'send').mockRejectedValue(new ApiError(0, 'Impossible de joindre le serveur.'))
+    vi.spyOn(api, 'send').mockRejectedValue(
+      new ApiError(0, 'Impossible de joindre le serveur.'),
+    )
     const { w } = await mountList()
     await w.get('button[aria-label="Descendre Baguette"]').trigger('click')
     await flushPromises()
@@ -140,7 +162,12 @@ describe('ProductsAdmin', () => {
     await w.get('dialog button[data-confirm]').trigger('click')
     await flushPromises()
     expect(send).toHaveBeenCalledWith('DELETE', '/admin/products/1')
-    expect(w.findAll('tbody tr').map((r) => r.text()).join()).not.toContain('Baguette')
+    expect(
+      w
+        .findAll('tbody tr')
+        .map((r) => r.text())
+        .join(),
+    ).not.toContain('Baguette')
     expect(w.get('[aria-live]').text()).toContain('supprimé')
   })
 

@@ -28,7 +28,10 @@ describe('AdminLayout logout', () => {
   it('goes to the login after a successful logout', async () => {
     vi.spyOn(api, 'send').mockResolvedValue(null as never)
     const { w, router } = await mountLayout()
-    await w.findAll('button').find((b) => b.text() === 'Se déconnecter')!.trigger('click')
+    await w
+      .findAll('button')
+      .find((b) => b.text() === 'Se déconnecter')!
+      .trigger('click')
     await flushPromises()
     expect(router.currentRoute.value.path).toBe('/admin/connexion')
   })
@@ -36,7 +39,10 @@ describe('AdminLayout logout', () => {
   it('stays and shows an error when the logout call fails', async () => {
     vi.spyOn(api, 'send').mockRejectedValue(new ApiError(0, 'réseau'))
     const { w, router } = await mountLayout()
-    await w.findAll('button').find((b) => b.text() === 'Se déconnecter')!.trigger('click')
+    await w
+      .findAll('button')
+      .find((b) => b.text() === 'Se déconnecter')!
+      .trigger('click')
     await flushPromises()
     expect(router.currentRoute.value.path).toBe('/admin/produits')
     expect(w.get('[role=alert]').text()).toContain('déconnexion a échoué')

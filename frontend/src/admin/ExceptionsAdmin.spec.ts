@@ -7,8 +7,22 @@ import type { HoursException } from '@/api/types'
 import ExceptionsAdmin from './ExceptionsAdmin.vue'
 
 const list: HoursException[] = [
-  { id: 1, start_date: '2020-08-01', end_date: '2020-08-15', label: 'Vieilles vacances', closed: true, slots: [] },
-  { id: 2, start_date: '2999-12-24', end_date: '2999-12-24', label: 'Réveillon', closed: false, slots: [{ opens: '07:00', closes: '15:00' }] },
+  {
+    id: 1,
+    start_date: '2020-08-01',
+    end_date: '2020-08-15',
+    label: 'Vieilles vacances',
+    closed: true,
+    slots: [],
+  },
+  {
+    id: 2,
+    start_date: '2999-12-24',
+    end_date: '2999-12-24',
+    label: 'Réveillon',
+    closed: false,
+    slots: [{ opens: '07:00', closes: '15:00' }],
+  },
 ]
 
 const wrappers: VueWrapper[] = []
@@ -19,7 +33,10 @@ async function mountPage() {
   })
   await router.push('/admin/exceptions')
   await router.isReady()
-  const w = mount(ExceptionsAdmin, { global: { plugins: [router] }, attachTo: document.body })
+  const w = mount(ExceptionsAdmin, {
+    global: { plugins: [router] },
+    attachTo: document.body,
+  })
   wrappers.push(w)
   await flushPromises()
   return w
@@ -89,7 +106,9 @@ describe('ExceptionsAdmin', () => {
     await w.get('form').trigger('submit')
     await flushPromises()
     expect(w.get('[data-form-alert]').attributes('role')).toBe('alert')
-    expect(w.get('[data-form-alert]').text()).toBe('Cette période chevauche une exception existante')
+    expect(w.get('[data-form-alert]').text()).toBe(
+      'Cette période chevauche une exception existante',
+    )
   })
 
   it('edits with PUT and deletes after confirmation', async () => {

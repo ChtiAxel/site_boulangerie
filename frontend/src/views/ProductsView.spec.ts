@@ -162,7 +162,10 @@ describe('ProductsView', () => {
     expect(labels).toContain('Réessayer')
     expect(labels).toContain('Effacer les filtres')
     spy.mockClear()
-    await w.findAll('button').find((b) => b.text() === 'Réessayer')!.trigger('click')
+    await w
+      .findAll('button')
+      .find((b) => b.text() === 'Réessayer')!
+      .trigger('click')
     await flushPromises()
     expect(spy).toHaveBeenCalledWith('/categories')
   })

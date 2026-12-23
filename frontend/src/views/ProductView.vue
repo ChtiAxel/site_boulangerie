@@ -79,7 +79,9 @@ onBeforeUnmount(() => seq++)
             sizes="(min-width: 60rem) 36rem, 100vw"
             eager
           />
-          <span v-else class="no-photo" aria-hidden="true">{{ item.name.charAt(0) }}</span>
+          <span v-else class="no-photo" aria-hidden="true">{{
+            item.name.charAt(0)
+          }}</span>
         </span>
         <figcaption v-if="item.photo?.credit" class="credit">
           Photo : {{ item.photo.credit }}
@@ -93,8 +95,9 @@ onBeforeUnmount(() => seq++)
           <p class="tag" :class="{ 'is-sold-out': item.sold_out }">
             <span class="eyelet" aria-hidden="true"></span>
             <span class="price" :class="{ 'is-struck': item.sold_out }">
-              <span class="euros">{{ price.euros }}</span
-              ><span class="cents">{{ price.cents }}</span>
+              <span class="euros">{{ price.euros }}</span><span class="cents">{{
+                price.cents
+              }}</span>
             </span>
             <span class="portion">{{ item.portion }}</span>
           </p>

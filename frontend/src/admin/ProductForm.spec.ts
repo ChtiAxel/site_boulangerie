@@ -9,8 +9,20 @@ import { product } from '@/test-fixtures'
 import ProductForm from './ProductForm.vue'
 
 const allergens = [
-  'gluten', 'crustaces', 'oeufs', 'poisson', 'arachides', 'soja', 'lait',
-  'fruits-a-coque', 'celeri', 'moutarde', 'sesame', 'sulfites', 'lupin', 'mollusques',
+  'gluten',
+  'crustaces',
+  'oeufs',
+  'poisson',
+  'arachides',
+  'soja',
+  'lait',
+  'fruits-a-coque',
+  'celeri',
+  'moutarde',
+  'sesame',
+  'sulfites',
+  'lupin',
+  'mollusques',
 ].map((code) => ({ code, name: code }))
 
 function admin(over: Partial<ProductAdmin> = {}): ProductAdmin {
@@ -57,8 +69,13 @@ describe('ProductForm', () => {
     URL.createObjectURL = vi.fn(() => 'blob:preview')
     URL.revokeObjectURL = vi.fn()
     vi.spyOn(api, 'get').mockImplementation(async (path: string) => {
-      if (path === '/admin/categories') return [{ id: 1, slug: 'pains', name: 'Pains', position: 0 }] as never
-      if (path === '/admin/tags') return [{ id: 2, slug: 'bio', name: 'Bio' }, { id: 3, slug: 'nouveau', name: 'Nouveau' }] as never
+      if (path === '/admin/categories')
+        return [{ id: 1, slug: 'pains', name: 'Pains', position: 0 }] as never
+      if (path === '/admin/tags')
+        return [
+          { id: 2, slug: 'bio', name: 'Bio' },
+          { id: 3, slug: 'nouveau', name: 'Nouveau' },
+        ] as never
       if (path === '/allergens') return allergens as never
       if (path === '/admin/products') return [admin()] as never
       throw new Error(path)
@@ -76,7 +93,9 @@ describe('ProductForm', () => {
 
   it('shows « Image trop lourde (5 Mo maximum) » when the API answers 413', async () => {
     vi.spyOn(api, 'send').mockResolvedValue(admin() as never)
-    vi.spyOn(api, 'upload').mockRejectedValue(new ApiError(413, 'Image trop lourde (5 Mo maximum)'))
+    vi.spyOn(api, 'upload').mockRejectedValue(
+      new ApiError(413, 'Image trop lourde (5 Mo maximum)'),
+    )
     const { w, router } = await mountForm('/admin/produits/nouveau')
     await w.get('#name').setValue('Baguette')
     await w.get('#price').setValue('1,30')
@@ -86,7 +105,9 @@ describe('ProductForm', () => {
     await flushPromises()
     const err = w.get('#photo-error')
     expect(err.text()).toContain('Image trop lourde (5 Mo maximum)')
-    expect(w.get('input[type="file"]').attributes('aria-describedby')).toContain('photo-error')
+    expect(w.get('input[type="file"]').attributes('aria-describedby')).toContain(
+      'photo-error',
+    )
     expect(router.currentRoute.value.path).not.toBe('/admin/produits') // stays to retry
   })
 
@@ -129,11 +150,15 @@ describe('ProductForm', () => {
   })
 
   it('loads an existing product and updates it with PUT', async () => {
-    const send = vi.spyOn(api, 'send').mockResolvedValue(admin({ price_cents: 150 }) as never)
+    const send = vi
+      .spyOn(api, 'send')
+      .mockResolvedValue(admin({ price_cents: 150 }) as never)
     const { w } = await mountForm('/admin/produits/7')
     expect((w.get('#name').element as HTMLInputElement).value).toBe('Baguette')
     expect((w.get('#price').element as HTMLInputElement).value).toBe('1,30')
-    expect((w.get('input[name="allergen-gluten"]').element as HTMLInputElement).checked).toBe(true)
+    expect(
+      (w.get('input[name="allergen-gluten"]').element as HTMLInputElement).checked,
+    ).toBe(true)
     expect((w.get('input[name="tag-2"]').element as HTMLInputElement).checked).toBe(true)
     await w.get('#price').setValue('1,50')
     await w.get('form').trigger('submit')
@@ -141,12 +166,18 @@ describe('ProductForm', () => {
     expect(send).toHaveBeenCalledWith(
       'PUT',
       '/admin/products/7',
-      expect.objectContaining({ price_cents: 150, allergen_codes: ['gluten'], tag_ids: [2] }),
+      expect.objectContaining({
+        price_cents: 150,
+        allergen_codes: ['gluten'],
+        tag_ids: [2],
+      }),
     )
   })
 
   it('shows the API detail on a 409 or 422', async () => {
-    vi.spyOn(api, 'send').mockRejectedValue(new ApiError(409, 'Un produit porte déjà ce nom'))
+    vi.spyOn(api, 'send').mockRejectedValue(
+      new ApiError(409, 'Un produit porte déjà ce nom'),
+    )
     const { w } = await mountForm('/admin/produits/nouveau')
     await w.get('#name').setValue('Baguette')
     await w.get('#price').setValue('1,30')
@@ -158,7 +189,9 @@ describe('ProductForm', () => {
 
   it('previews the chosen photo and revokes the object URL on unmount', async () => {
     const { w } = await mountForm('/admin/produits/nouveau')
-    expect(w.get('input[type="file"]').attributes('accept')).toBe('image/jpeg,image/png,image/webp')
+    expect(w.get('input[type="file"]').attributes('accept')).toBe(
+      'image/jpeg,image/png,image/webp',
+    )
     await pickFile(w, new File(['x'], 'a.jpg', { type: 'image/jpeg' }))
     expect(w.get('img.preview').attributes('src')).toBe('blob:preview')
     w.unmount()
@@ -169,14 +202,18 @@ describe('ProductForm', () => {
     const { w } = await mountForm('/admin/produits/7')
     const credit = w.get('#credit')
     expect(credit.attributes('disabled')).toBeDefined()
-    expect(w.get('#credit-hint').text()).toBe('Le crédit s’enregistre avec une nouvelle photo.')
+    expect(w.get('#credit-hint').text()).toBe(
+      'Le crédit s’enregistre avec une nouvelle photo.',
+    )
     await pickFile(w, new File(['x'], 'a.jpg', { type: 'image/jpeg' }))
     expect(w.get('#credit').attributes('disabled')).toBeUndefined()
   })
 
   it('moves to the edit URL after a successful creation when the photo upload fails', async () => {
     vi.spyOn(api, 'send').mockResolvedValue(admin({ id: 9 }) as never)
-    vi.spyOn(api, 'upload').mockRejectedValue(new ApiError(415, 'Format non pris en charge'))
+    vi.spyOn(api, 'upload').mockRejectedValue(
+      new ApiError(415, 'Format non pris en charge'),
+    )
     const { w, router } = await mountForm('/admin/produits/nouveau')
     await w.get('#name').setValue('Baguette')
     await w.get('#price').setValue('1,30')

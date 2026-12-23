@@ -26,8 +26,9 @@ const price = computed(() => splitPrice(props.product.price_cents))
     <span class="tag">
       <span class="eyelet" aria-hidden="true"></span>
       <span class="price">
-        <span class="euros">{{ price.euros }}</span
-        ><span class="cents">{{ price.cents }}</span>
+        <span class="euros">{{ price.euros }}</span><span class="cents">{{
+          price.cents
+        }}</span>
       </span>
       <span class="name">{{ product.name }}</span>
       <span v-if="product.sold_out" class="visually-hidden">, épuisé aujourd’hui</span>

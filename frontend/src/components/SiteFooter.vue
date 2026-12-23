@@ -23,9 +23,7 @@ onMounted(async () => {
       <div class="cols">
         <div>
           <p class="name">{{ SHOP.name }}</p>
-          <address>
-            {{ SHOP.street }}<br />{{ SHOP.district }}, {{ SHOP.city }}
-          </address>
+          <address>{{ SHOP.street }}<br />{{ SHOP.district }}, {{ SHOP.city }}</address>
         </div>
         <nav aria-label="Pied de page">
           <RouterLink to="/produits">Nos produits</RouterLink>

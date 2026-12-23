@@ -21,7 +21,9 @@ const sorted = computed(() =>
 const hero = computed(() => heroPhoto(showcase.value))
 
 const todaySlots = computed(() =>
-  (status.value?.today.slots ?? []).map((s) => `${formatTime(s.opens)} – ${formatTime(s.closes)}`),
+  (status.value?.today.slots ?? []).map(
+    (s) => `${formatTime(s.opens)} – ${formatTime(s.closes)}`,
+  ),
 )
 
 const todayDate = computed(() => {
@@ -106,7 +108,9 @@ onBeforeUnmount(() => clearInterval(timer))
           <PriceTag :product="p" />
         </li>
       </ul>
-      <p v-else-if="showcaseState === 'loading'" class="notice">Chargement de la vitrine…</p>
+      <p v-else-if="showcaseState === 'loading'" class="notice">
+        Chargement de la vitrine…
+      </p>
       <p v-else-if="showcaseState === 'ready'" class="notice">
         Aucun produit en vitrine pour le moment.
         <RouterLink to="/produits">Voir tous nos produits</RouterLink>

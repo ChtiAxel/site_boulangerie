@@ -32,7 +32,9 @@ onUnmounted(() => clearInterval(timer))
       <span class="dot" :class="{ 'is-open': status.is_open }" aria-hidden="true"></span>
       <span class="label">
         <span class="long">{{ label }}</span>
-        <span class="short" aria-hidden="true">{{ status.is_open ? 'Ouvert' : 'Fermé' }}</span>
+        <span class="short" aria-hidden="true">{{
+          status.is_open ? 'Ouvert' : 'Fermé'
+        }}</span>
       </span>
     </template>
   </p>

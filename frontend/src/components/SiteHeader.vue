@@ -9,7 +9,10 @@ const BREAKPOINT = '(max-width: 52rem)'
 let mq: MediaQueryList | undefined
 const route = useRoute()
 
-watch(() => route.fullPath, () => (open.value = false))
+watch(
+  () => route.fullPath,
+  () => (open.value = false),
+)
 watch(open, (v) => document.body.classList.toggle('menu-open', v))
 
 function onKey(e: KeyboardEvent) {
@@ -147,7 +150,9 @@ nav a.router-link-active {
     width: 1.3rem;
     height: 2px;
     background: currentColor;
-    transition: transform 0.2s, background 0.2s;
+    transition:
+      transform 0.2s,
+      background 0.2s;
   }
   .bars {
     position: relative;

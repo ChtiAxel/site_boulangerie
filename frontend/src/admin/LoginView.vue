@@ -24,7 +24,9 @@ async function submit() {
     await router.replace(safeRedirect(route.query.redirect) ?? HOME_PATH)
   } catch (e) {
     error.value =
-      e instanceof ApiError ? e.detail : 'Connexion impossible. Réessayez dans un instant.'
+      e instanceof ApiError
+        ? e.detail
+        : 'Connexion impossible. Réessayez dans un instant.'
     password.value = ''
   } finally {
     sending.value = false
@@ -59,7 +61,9 @@ async function submit() {
           required
         />
       </div>
-      <div role="alert"><p v-if="error" class="admin-error">{{ error }}</p></div>
+      <div role="alert">
+        <p v-if="error" class="admin-error">{{ error }}</p>
+      </div>
       <button type="submit" class="admin-btn" :disabled="sending">
         {{ sending ? 'Connexion…' : 'Se connecter' }}
       </button>

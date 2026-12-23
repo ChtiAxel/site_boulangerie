@@ -37,12 +37,16 @@ describe('LoginView', () => {
   })
 
   it('shows the API message in an alert on 401 and 429', async () => {
-    const send = vi.spyOn(api, 'send').mockRejectedValue(new ApiError(401, 'Identifiants incorrects'))
+    const send = vi
+      .spyOn(api, 'send')
+      .mockRejectedValue(new ApiError(401, 'Identifiants incorrects'))
     const { w } = await mountAt('/admin/connexion')
     await fill(w)
     await flushPromises()
     expect(w.get('[role="alert"]').text()).toBe('Identifiants incorrects')
-    send.mockRejectedValue(new ApiError(429, 'Trop de tentatives, réessayez dans 15 minutes'))
+    send.mockRejectedValue(
+      new ApiError(429, 'Trop de tentatives, réessayez dans 15 minutes'),
+    )
     await w.get('form').trigger('submit')
     await flushPromises()
     expect(w.get('[role="alert"]').text()).toContain('Trop de tentatives')
@@ -50,7 +54,9 @@ describe('LoginView', () => {
 
   it('disables the button while sending', async () => {
     let done!: () => void
-    vi.spyOn(api, 'send').mockImplementation(() => new Promise<never>((r) => (done = () => r(null as never))))
+    vi.spyOn(api, 'send').mockImplementation(
+      () => new Promise<never>((r) => (done = () => r(null as never))),
+    )
     vi.spyOn(api, 'get').mockResolvedValue({ email: 'a@b.example' } as never)
     const { w } = await mountAt('/admin/connexion')
     await fill(w)

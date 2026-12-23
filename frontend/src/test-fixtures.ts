@@ -11,7 +11,12 @@ export function product(over: Partial<ProductSummary> = {}): ProductSummary {
     category: { slug: 'pains', name: 'Pains' },
     tags: [],
     allergens: [],
-    photo: { s480: '/m/a-480.webp', s960: '/m/a-960.webp', s1600: '/m/a-1600.webp', credit: null },
+    photo: {
+      s480: '/m/a-480.webp',
+      s960: '/m/a-960.webp',
+      s1600: '/m/a-1600.webp',
+      credit: null,
+    },
     featured: true,
     sold_out: false,
     ...over,

@@ -45,7 +45,9 @@ defineExpose({ open, close, forgetTrigger })
       <h3 id="confirm-title">{{ title }}</h3>
       <slot />
       <div class="actions">
-        <button type="button" class="admin-btn" data-cancel @click="close">Annuler</button>
+        <button type="button" class="admin-btn" data-cancel @click="close">
+          Annuler
+        </button>
         <button
           type="button"
           class="admin-btn danger"

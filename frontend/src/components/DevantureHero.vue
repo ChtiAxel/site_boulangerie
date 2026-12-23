@@ -15,7 +15,12 @@ const emit = defineEmits<{ showcase: [] }>()
       <div class="lettering">
         <h1 id="devanture-titre" class="visually-hidden">Au Pain de Dunkerque</h1>
         <!-- Wide screens: the whole name on one gentle arc. -->
-        <svg class="arc arc--wide" viewBox="0 0 1000 300" aria-hidden="true" focusable="false">
+        <svg
+          class="arc arc--wide"
+          viewBox="0 0 1000 300"
+          aria-hidden="true"
+          focusable="false"
+        >
           <defs>
             <path id="devanture-arc" d="M 40 270 A 1100 1100 0 0 1 960 270" />
             <linearGradient id="devanture-or" x1="0" y1="0" x2="0" y2="1">
@@ -36,7 +41,12 @@ const emit = defineEmits<{ showcase: [] }>()
           </text>
         </svg>
         <!-- Narrow screens: a two-tier sign, so the letters stay large. -->
-        <svg class="arc arc--stack" viewBox="0 0 600 330" aria-hidden="true" focusable="false">
+        <svg
+          class="arc arc--stack"
+          viewBox="0 0 600 330"
+          aria-hidden="true"
+          focusable="false"
+        >
           <defs>
             <path id="devanture-arc-haut" d="M 100 140 A 520 520 0 0 1 500 140" />
             <path id="devanture-arc-bas" d="M 10 300 A 900 900 0 0 1 590 300" />
@@ -74,7 +84,9 @@ const emit = defineEmits<{ showcase: [] }>()
           <span class="rule" aria-hidden="true"></span>
         </p>
       </div>
-      <a class="cta" href="#vitrine" @click.prevent="emit('showcase')">Voir la vitrine du jour</a>
+      <a class="cta" href="#vitrine" @click.prevent="emit('showcase')"
+        >Voir la vitrine du jour</a
+      >
     </div>
   </section>
 </template>
@@ -105,7 +117,12 @@ const emit = defineEmits<{ showcase: [] }>()
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 60% 55% at 50% 48%, rgb(8 22 17 / 0.7), rgb(8 22 17 / 0.35) 70%, transparent 100%),
+    radial-gradient(
+      ellipse 60% 55% at 50% 48%,
+      rgb(8 22 17 / 0.7),
+      rgb(8 22 17 / 0.35) 70%,
+      transparent 100%
+    ),
     linear-gradient(rgb(16 42 34 / 0.62), rgb(16 42 34 / 0.72));
 }
 

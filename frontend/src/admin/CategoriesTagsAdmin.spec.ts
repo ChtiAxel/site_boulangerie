@@ -13,7 +13,10 @@ async function mountPage() {
   })
   await router.push('/admin/categories')
   await router.isReady()
-  const w = mount(CategoriesTagsAdmin, { global: { plugins: [router] }, attachTo: document.body })
+  const w = mount(CategoriesTagsAdmin, {
+    global: { plugins: [router] },
+    attachTo: document.body,
+  })
   wrappers.push(w)
   await flushPromises()
   return w
@@ -40,7 +43,9 @@ describe('CategoriesTagsAdmin', () => {
   it('shows the 409 message when deleting a category in use, without crashing', async () => {
     const send = vi
       .spyOn(api, 'send')
-      .mockRejectedValue(new ApiError(409, 'Cette catégorie contient encore des produits'))
+      .mockRejectedValue(
+        new ApiError(409, 'Cette catégorie contient encore des produits'),
+      )
     const w = await mountPage()
     await w.get('[data-cat="1"] [data-delete]').trigger('click')
     await w.get('dialog [data-confirm]').trigger('click')
@@ -51,10 +56,13 @@ describe('CategoriesTagsAdmin', () => {
   })
 
   it('creates a tag and renames a category keeping its position', async () => {
-    const send = vi.spyOn(api, 'send').mockImplementation(async (m: string, p: string, b?: unknown) => {
-      if (p === '/admin/tags') return { id: 8, slug: 'vegan', name: (b as { name: string }).name } as never
-      return { id: 2, slug: 'viennoiseries', ...(b as object) } as never
-    })
+    const send = vi
+      .spyOn(api, 'send')
+      .mockImplementation(async (m: string, p: string, b?: unknown) => {
+        if (p === '/admin/tags')
+          return { id: 8, slug: 'vegan', name: (b as { name: string }).name } as never
+        return { id: 2, slug: 'viennoiseries', ...(b as object) } as never
+      })
     const w = await mountPage()
     await w.get('#new-tag').setValue('Vegan')
     await w.get('[data-new-tag-form]').trigger('submit')
@@ -64,7 +72,10 @@ describe('CategoriesTagsAdmin', () => {
     await w.get('[data-cat="2"] input').setValue('Douceurs')
     await w.get('[data-cat="2"] form').trigger('submit')
     await flushPromises()
-    expect(send).toHaveBeenCalledWith('PUT', '/admin/categories/2', { name: 'Douceurs', position: 1 })
+    expect(send).toHaveBeenCalledWith('PUT', '/admin/categories/2', {
+      name: 'Douceurs',
+      position: 1,
+    })
   })
 
   it('moves a category down by renumbering positions', async () => {
@@ -72,8 +83,17 @@ describe('CategoriesTagsAdmin', () => {
     const w = await mountPage()
     await w.get('[data-cat="1"] [data-move="1"]').trigger('click')
     await flushPromises()
-    expect(send).toHaveBeenCalledWith('PUT', '/admin/categories/2', { name: 'Viennoiseries', position: 0 })
-    expect(send).toHaveBeenCalledWith('PUT', '/admin/categories/1', { name: 'Pains', position: 1 })
-    expect(w.findAll('[data-cat]').map((e) => e.attributes('data-cat'))).toEqual(['2', '1'])
+    expect(send).toHaveBeenCalledWith('PUT', '/admin/categories/2', {
+      name: 'Viennoiseries',
+      position: 0,
+    })
+    expect(send).toHaveBeenCalledWith('PUT', '/admin/categories/1', {
+      name: 'Pains',
+      position: 1,
+    })
+    expect(w.findAll('[data-cat]').map((e) => e.attributes('data-cat'))).toEqual([
+      '2',
+      '1',
+    ])
   })
 })

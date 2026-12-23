@@ -34,7 +34,9 @@ const groups = computed(() =>
 function fail(e: unknown) {
   if (unauthorized(e)) return
   error.value =
-    e instanceof ApiError ? e.detail : 'Une erreur est survenue. Réessayez dans un instant.'
+    e instanceof ApiError
+      ? e.detail
+      : 'Une erreur est survenue. Réessayez dans un instant.'
 }
 
 async function load() {
@@ -71,9 +73,13 @@ async function toggleSoldOut(p: ProductAdmin) {
   p.sold_out = next // optimistic
   pending.add(p.id)
   try {
-    const updated = await api.send<ProductAdmin>('PUT', `/admin/products/${p.id}/sold-out`, {
-      sold_out: next,
-    })
+    const updated = await api.send<ProductAdmin>(
+      'PUT',
+      `/admin/products/${p.id}/sold-out`,
+      {
+        sold_out: next,
+      },
+    )
     p.sold_out = updated.sold_out
     status.value = p.sold_out
       ? `« ${p.name} » est marqué épuisé aujourd’hui.`
@@ -88,7 +94,9 @@ async function toggleSoldOut(p: ProductAdmin) {
 
 async function move(p: ProductAdmin, dir: -1 | 1) {
   if (saving) return
-  const ids = products.value.filter((x) => x.category_id === p.category_id).map((x) => x.id)
+  const ids = products.value
+    .filter((x) => x.category_id === p.category_id)
+    .map((x) => x.id)
   const i = ids.indexOf(p.id)
   const j = i + dir
   if (j < 0 || j >= ids.length) return
@@ -122,7 +130,9 @@ async function move(p: ProductAdmin, dir: -1 | 1) {
 // Keep keyboard focus on the arrow just used, or on its twin at the end of the list.
 function refocus(id: number, dir: -1 | 1) {
   const same = root.value?.querySelector<HTMLButtonElement>(`[data-move="${id}:${dir}"]`)
-  const other = root.value?.querySelector<HTMLButtonElement>(`[data-move="${id}:${-dir}"]`)
+  const other = root.value?.querySelector<HTMLButtonElement>(
+    `[data-move="${id}:${-dir}"]`,
+  )
   ;(same && !same.disabled ? same : other)?.focus()
 }
 
@@ -183,7 +193,9 @@ async function confirmDelete() {
   <section ref="root" class="admin-page">
     <header class="head">
       <h1 ref="title" tabindex="-1">Produits</h1>
-      <RouterLink to="/admin/produits/nouveau" class="admin-btn">Nouveau produit</RouterLink>
+      <RouterLink to="/admin/produits/nouveau" class="admin-btn"
+        >Nouveau produit</RouterLink
+      >
     </header>
 
     <div role="alert">
@@ -195,7 +207,9 @@ async function confirmDelete() {
 
     <p v-if="loading" class="muted">Chargement des produits…</p>
     <p v-else-if="failed">
-      <button type="button" class="admin-btn secondary retry" @click="load">Réessayer</button>
+      <button type="button" class="admin-btn secondary retry" @click="load">
+        Réessayer
+      </button>
     </p>
 
     <template v-else>
@@ -296,7 +310,8 @@ async function confirmDelete() {
       <form method="dialog" @submit.prevent>
         <h3 id="del-title">Supprimer ce produit ?</h3>
         <p v-if="toDelete">
-          « {{ toDelete.name }} » sera supprimé du site avec sa photo. Cette action est définitive.
+          « {{ toDelete.name }} » sera supprimé du site avec sa photo. Cette action est
+          définitive.
         </p>
         <div class="actions">
           <button type="button" class="admin-btn" data-cancel @click="closeDialog">

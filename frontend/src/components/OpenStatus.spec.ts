@@ -9,7 +9,11 @@ const openStatus: Status = {
   is_open: true,
   closes_at: '2026-06-15T19:30:00+02:00',
   next_opening: null,
-  today: { date: '2026-06-15', slots: [{ opens: '07:00', closes: '19:30' }], label: null },
+  today: {
+    date: '2026-06-15',
+    slots: [{ opens: '07:00', closes: '19:30' }],
+    label: null,
+  },
 }
 
 describe('OpenStatus', () => {

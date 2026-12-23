@@ -31,7 +31,9 @@ const deleting = ref(false)
 function fail(e: unknown) {
   if (unauthorized(e)) return
   error.value =
-    e instanceof ApiError ? e.detail : 'Une erreur est survenue. Réessayez dans un instant.'
+    e instanceof ApiError
+      ? e.detail
+      : 'Une erreur est survenue. Réessayez dans un instant.'
 }
 
 async function load() {
@@ -62,7 +64,10 @@ async function addCategory() {
   status.value = ''
   try {
     const position = categories.value.length
-    const c = await api.send<CategoryAdmin>('POST', '/admin/categories', { name, position })
+    const c = await api.send<CategoryAdmin>('POST', '/admin/categories', {
+      name,
+      position,
+    })
     categories.value.push({ ...c, position: c.position ?? position })
     newCategory.value = ''
     status.value = `Catégorie « ${c.name} » ajoutée.`
@@ -101,7 +106,8 @@ async function startRename(kind: Kind, item: { id: number; name: string }) {
 
 function stopRename(focusId?: string) {
   renaming.value = null
-  if (focusId) void nextTick(() => root.value?.querySelector<HTMLElement>(focusId)?.focus())
+  if (focusId)
+    void nextTick(() => root.value?.querySelector<HTMLElement>(focusId)?.focus())
 }
 
 async function saveRename(kind: Kind, item: CategoryAdmin | TagAdmin) {
@@ -137,9 +143,7 @@ async function move(c: CategoryAdmin, dir: -1 | 1) {
   const after = [...before]
   ;[after[i], after[j]] = [after[j], after[i]]
   // Renumber 0..n-1 and send only the categories whose position changed.
-  const changed = after
-    .map((x, k) => ({ x, k }))
-    .filter(({ x, k }) => x.position !== k)
+  const changed = after.map((x, k) => ({ x, k })).filter(({ x, k }) => x.position !== k)
   categories.value = after.map((x, k) => ({ ...x, position: k }))
   busy.value = true
   error.value = ''
@@ -160,8 +164,12 @@ async function move(c: CategoryAdmin, dir: -1 | 1) {
 }
 
 function refocus(id: number, dir: -1 | 1) {
-  const same = root.value?.querySelector<HTMLButtonElement>(`[data-cat="${id}"] [data-move="${dir}"]`)
-  const other = root.value?.querySelector<HTMLButtonElement>(`[data-cat="${id}"] [data-move="${-dir}"]`)
+  const same = root.value?.querySelector<HTMLButtonElement>(
+    `[data-cat="${id}"] [data-move="${dir}"]`,
+  )
+  const other = root.value?.querySelector<HTMLButtonElement>(
+    `[data-cat="${id}"] [data-move="${-dir}"]`,
+  )
   ;(same && !same.disabled ? same : other)?.focus()
 }
 
@@ -177,8 +185,12 @@ async function confirmDelete() {
   error.value = ''
   status.value = ''
   try {
-    await api.send('DELETE', d.kind === 'category' ? `/admin/categories/${d.id}` : `/admin/tags/${d.id}`)
-    if (d.kind === 'category') categories.value = categories.value.filter((x) => x.id !== d.id)
+    await api.send(
+      'DELETE',
+      d.kind === 'category' ? `/admin/categories/${d.id}` : `/admin/tags/${d.id}`,
+    )
+    if (d.kind === 'category')
+      categories.value = categories.value.filter((x) => x.id !== d.id)
     else tags.value = tags.value.filter((x) => x.id !== d.id)
     confirm.value?.forgetTrigger()
     status.value = `« ${d.name} » est supprimé.`
@@ -215,7 +227,9 @@ async function confirmDelete() {
     <div v-else class="cols">
       <section aria-labelledby="cat-h">
         <h2 id="cat-h">Catégories</h2>
-        <p class="admin-muted">L’ordre ci-dessous est celui du menu de la page Produits.</p>
+        <p class="admin-muted">
+          L’ordre ci-dessous est celui du menu de la page Produits.
+        </p>
         <ul class="list">
           <li v-for="(c, i) in categories" :key="c.id" :data-cat="c.id">
             <form
@@ -226,10 +240,21 @@ async function confirmDelete() {
             >
               <label class="admin-label">
                 <span class="sr-only">Nouveau nom de la catégorie {{ c.name }}</span>
-                <input v-model="renameValue" class="admin-input" maxlength="100" data-rename-input />
+                <input
+                  v-model="renameValue"
+                  class="admin-input"
+                  maxlength="100"
+                  data-rename-input
+                />
               </label>
-              <button type="submit" class="admin-btn" :disabled="busy">Enregistrer</button>
-              <button type="button" class="admin-btn secondary" @click="stopRename(`[data-rename-btn='category:${c.id}']`)">
+              <button type="submit" class="admin-btn" :disabled="busy">
+                Enregistrer
+              </button>
+              <button
+                type="button"
+                class="admin-btn secondary"
+                @click="stopRename(`[data-rename-btn='category:${c.id}']`)"
+              >
                 Annuler
               </button>
             </form>
@@ -282,15 +307,24 @@ async function confirmDelete() {
         <form class="add" data-new-category-form @submit.prevent="addCategory">
           <label class="admin-label" for="new-category">
             Nouvelle catégorie
-            <input id="new-category" v-model="newCategory" class="admin-input" maxlength="100" />
+            <input
+              id="new-category"
+              v-model="newCategory"
+              class="admin-input"
+              maxlength="100"
+            />
           </label>
-          <button type="submit" class="admin-btn" :disabled="busy || !newCategory.trim()">Ajouter</button>
+          <button type="submit" class="admin-btn" :disabled="busy || !newCategory.trim()">
+            Ajouter
+          </button>
         </form>
       </section>
 
       <section aria-labelledby="tag-h">
         <h2 id="tag-h">Étiquettes</h2>
-        <p class="admin-muted">Ex. « Bio », « Nouveau ». Supprimer une étiquette la retire des produits.</p>
+        <p class="admin-muted">
+          Ex. « Bio », « Nouveau ». Supprimer une étiquette la retire des produits.
+        </p>
         <p v-if="!tags.length" class="admin-muted">Aucune étiquette.</p>
         <ul v-else class="list">
           <li v-for="t in tags" :key="t.id" :data-tag="t.id">
@@ -302,10 +336,21 @@ async function confirmDelete() {
             >
               <label class="admin-label">
                 <span class="sr-only">Nouveau nom de l’étiquette {{ t.name }}</span>
-                <input v-model="renameValue" class="admin-input" maxlength="100" data-rename-input />
+                <input
+                  v-model="renameValue"
+                  class="admin-input"
+                  maxlength="100"
+                  data-rename-input
+                />
               </label>
-              <button type="submit" class="admin-btn" :disabled="busy">Enregistrer</button>
-              <button type="button" class="admin-btn secondary" @click="stopRename(`[data-rename-btn='tag:${t.id}']`)">
+              <button type="submit" class="admin-btn" :disabled="busy">
+                Enregistrer
+              </button>
+              <button
+                type="button"
+                class="admin-btn secondary"
+                @click="stopRename(`[data-rename-btn='tag:${t.id}']`)"
+              >
                 Annuler
               </button>
             </form>
@@ -340,23 +385,30 @@ async function confirmDelete() {
             Nouvelle étiquette
             <input id="new-tag" v-model="newTag" class="admin-input" maxlength="100" />
           </label>
-          <button type="submit" class="admin-btn" :disabled="busy || !newTag.trim()">Ajouter</button>
+          <button type="submit" class="admin-btn" :disabled="busy || !newTag.trim()">
+            Ajouter
+          </button>
         </form>
       </section>
     </div>
 
     <ConfirmDialog
       ref="confirm"
-      :title="toDelete?.kind === 'tag' ? 'Supprimer cette étiquette ?' : 'Supprimer cette catégorie ?'"
+      :title="
+        toDelete?.kind === 'tag'
+          ? 'Supprimer cette étiquette ?'
+          : 'Supprimer cette catégorie ?'
+      "
       :busy="deleting"
       @confirm="confirmDelete"
     >
       <p v-if="toDelete?.kind === 'tag'">
-        « {{ toDelete.name }} » sera retirée de tous les produits. Cette action est définitive.
+        « {{ toDelete.name }} » sera retirée de tous les produits. Cette action est
+        définitive.
       </p>
       <p v-else-if="toDelete">
-        « {{ toDelete.name }} » sera supprimée. Une catégorie qui contient encore des produits ne peut
-        pas être supprimée.
+        « {{ toDelete.name }} » sera supprimée. Une catégorie qui contient encore des
+        produits ne peut pas être supprimée.
       </p>
     </ConfirmDialog>
   </section>

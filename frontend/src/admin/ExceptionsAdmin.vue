@@ -33,14 +33,20 @@ const deleting = ref(false)
 
 const today = computed(() => todayParis())
 const upcoming = computed(() =>
-  items.value.filter((e) => e.end_date >= today.value).sort((a, b) => a.start_date.localeCompare(b.start_date)),
+  items.value
+    .filter((e) => e.end_date >= today.value)
+    .sort((a, b) => a.start_date.localeCompare(b.start_date)),
 )
 const past = computed(() =>
-  items.value.filter((e) => e.end_date < today.value).sort((a, b) => b.start_date.localeCompare(a.start_date)),
+  items.value
+    .filter((e) => e.end_date < today.value)
+    .sort((a, b) => b.start_date.localeCompare(a.start_date)),
 )
 
 function detail(e: unknown) {
-  return e instanceof ApiError ? e.detail : 'Une erreur est survenue. Réessayez dans un instant.'
+  return e instanceof ApiError
+    ? e.detail
+    : 'Une erreur est survenue. Réessayez dans un instant.'
 }
 
 async function load() {
@@ -73,7 +79,9 @@ function setClosed(closed: boolean) {
 function addSlot() {
   const last = form.slots[form.slots.length - 1]
   form.slots.push(
-    last && last.closes < '19:00' ? { opens: last.closes, closes: '19:00' } : { opens: '14:00', closes: '19:00' },
+    last && last.closes < '19:00'
+      ? { opens: last.closes, closes: '19:00' }
+      : { opens: '14:00', closes: '19:00' },
   )
 }
 function removeSlot(i: number) {
@@ -99,7 +107,9 @@ async function edit(e: HoursException) {
   form.end = e.end_date
   form.label = e.label
   form.closed = e.closed
-  form.slots = e.closed ? [{ opens: '07:00', closes: '12:00' }] : e.slots.map((s) => ({ ...s }))
+  form.slots = e.closed
+    ? [{ opens: '07:00', closes: '12:00' }]
+    : e.slots.map((s) => ({ ...s }))
   status.value = ''
   await nextTick()
   formBox.value?.scrollIntoView?.({ block: 'start' })
@@ -109,11 +119,14 @@ async function edit(e: HoursException) {
 function localProblem(): string {
   if (!form.start) return 'Indiquez la date de début.'
   if (!form.end) return 'Indiquez la date de fin.'
-  if (form.end < form.start) return 'La date de fin ne peut pas précéder la date de début.'
+  if (form.end < form.start)
+    return 'La date de fin ne peut pas précéder la date de début.'
   if (!form.label.trim()) return 'Indiquez un libellé, par exemple « Jour de l’An ».'
-  if (form.label.trim().length > 80) return 'Le libellé ne doit pas dépasser 80 caractères.'
+  if (form.label.trim().length > 80)
+    return 'Le libellé ne doit pas dépasser 80 caractères.'
   if (!form.closed) {
-    if (!form.slots.length) return 'Indiquez au moins une plage horaire ou cochez « Fermé toute la journée ».'
+    if (!form.slots.length)
+      return 'Indiquez au moins une plage horaire ou cochez « Fermé toute la journée ».'
     return slotsProblem(form.slots) ?? ''
   }
   return ''
@@ -129,7 +142,9 @@ async function submit() {
     end_date: form.end,
     label: form.label.trim(),
     closed: form.closed,
-    slots: form.closed ? [] : form.slots.map((s) => ({ opens: s.opens, closes: s.closes })),
+    slots: form.closed
+      ? []
+      : form.slots.map((s) => ({ opens: s.opens, closes: s.closes })),
   }
   saving.value = true
   try {
@@ -182,8 +197,8 @@ async function confirmDelete() {
       <h1 ref="title" tabindex="-1">Exceptions</h1>
     </header>
     <p class="admin-muted intro">
-      Jours fériés, congés, horaires d’un jour de fête : une exception remplace les horaires
-      habituels sur ses dates.
+      Jours fériés, congés, horaires d’un jour de fête : une exception remplace les
+      horaires habituels sur ses dates.
     </p>
 
     <div role="status" aria-live="polite" class="admin-msg">
@@ -281,9 +296,20 @@ async function confirmDelete() {
 
         <div class="buttons">
           <button type="submit" class="admin-btn" :disabled="saving">
-            {{ saving ? 'Enregistrement…' : editingId ? 'Enregistrer' : 'Ajouter l’exception' }}
+            {{
+              saving
+                ? 'Enregistrement…'
+                : editingId
+                  ? 'Enregistrer'
+                  : 'Ajouter l’exception'
+            }}
           </button>
-          <button v-if="editingId" type="button" class="admin-btn secondary" @click="reset">
+          <button
+            v-if="editingId"
+            type="button"
+            class="admin-btn secondary"
+            @click="reset"
+          >
             Annuler la modification
           </button>
         </div>
@@ -292,7 +318,9 @@ async function confirmDelete() {
       <div class="lists">
         <p v-if="loading" class="admin-muted">Chargement des exceptions…</p>
         <p v-else-if="failed">
-          <button type="button" class="admin-btn secondary" @click="load">Réessayer</button>
+          <button type="button" class="admin-btn secondary" @click="load">
+            Réessayer
+          </button>
         </p>
         <template v-else>
           <section data-upcoming>
@@ -303,7 +331,9 @@ async function confirmDelete() {
                 <div class="what">
                   <strong>{{ e.label }}</strong>
                   <span>{{ exceptionDates(e.start_date, e.end_date) }}</span>
-                  <span class="admin-muted">{{ e.closed ? 'Fermé toute la journée' : formatSlots(e.slots) }}</span>
+                  <span class="admin-muted">{{
+                    e.closed ? 'Fermé toute la journée' : formatSlots(e.slots)
+                  }}</span>
                 </div>
                 <div class="row-actions">
                   <button
@@ -336,7 +366,9 @@ async function confirmDelete() {
                 <div class="what">
                   <strong>{{ e.label }}</strong>
                   <span>{{ exceptionDates(e.start_date, e.end_date) }}</span>
-                  <span class="admin-muted">{{ e.closed ? 'Fermé toute la journée' : formatSlots(e.slots) }}</span>
+                  <span class="admin-muted">{{
+                    e.closed ? 'Fermé toute la journée' : formatSlots(e.slots)
+                  }}</span>
                 </div>
                 <div class="row-actions">
                   <button
@@ -356,11 +388,17 @@ async function confirmDelete() {
       </div>
     </div>
 
-    <ConfirmDialog ref="confirm" title="Supprimer cette exception ?" :busy="deleting" @confirm="confirmDelete">
+    <ConfirmDialog
+      ref="confirm"
+      title="Supprimer cette exception ?"
+      :busy="deleting"
+      @confirm="confirmDelete"
+    >
       <p v-if="toDelete">
-        « {{ toDelete.label }} » ({{ exceptionDates(toDelete.start_date, toDelete.end_date) }})
-        sera supprimée. Les horaires habituels s’appliqueront de nouveau. Cette action est
-        définitive.
+        « {{ toDelete.label }} » ({{
+          exceptionDates(toDelete.start_date, toDelete.end_date)
+        }}) sera supprimée. Les horaires habituels s’appliqueront de nouveau. Cette action
+        est définitive.
       </p>
     </ConfirmDialog>
   </section>
