@@ -1,0 +1,60 @@
+/* Shared admin look: sober, dense, cream and green; gold only for focus and accents. */
+.admin-page {
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4) var(--space-8);
+}
+.admin-page h1 {
+  font-size: var(--text-xl);
+}
+.admin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--green);
+  border-radius: var(--radius);
+  background: var(--green);
+  color: var(--cream);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.admin-btn.secondary {
+  background: transparent;
+  color: var(--green);
+}
+.admin-btn.danger {
+  border-color: #8a2b1f;
+  background: #8a2b1f;
+  color: #fff;
+}
+.admin-btn.danger.secondary {
+  background: transparent;
+  color: #8a2b1f;
+}
+.admin-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.admin-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.admin-error {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-left: 4px solid #8a2b1f;
+  background: color-mix(in srgb, #8a2b1f 10%, var(--cream));
+  color: #6b1f16;
+  font-size: var(--text-sm);
+}
+.admin-ok {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-left: 4px solid var(--available);
+  background: color-mix(in srgb, var(--available) 22%, var(--cream));
+  font-size: var(--text-sm);
+}

@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { adminGuard } from './admin/guard'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -25,11 +26,37 @@ const router = createRouter({
       name: 'admin-login',
       component: () => import('./admin/LoginView.vue'),
     },
-    // Guard added in Task 17.
     {
-      path: '/admin/:rest(.*)*',
-      name: 'admin',
+      path: '/admin',
       component: () => import('./admin/AdminLayout.vue'),
+      redirect: '/admin/produits',
+      children: [
+        {
+          path: 'produits',
+          name: 'admin-products',
+          component: () => import('./admin/ProductsAdmin.vue'),
+        },
+        {
+          path: 'produits/:id',
+          name: 'admin-product',
+          component: () => import('./admin/ProductForm.vue'),
+        },
+        {
+          path: 'categories',
+          name: 'admin-categories',
+          component: () => import('./admin/CategoriesTagsAdmin.vue'),
+        },
+        {
+          path: 'horaires',
+          name: 'admin-hours',
+          component: () => import('./admin/HoursAdmin.vue'),
+        },
+        {
+          path: 'exceptions',
+          name: 'admin-exceptions',
+          component: () => import('./admin/ExceptionsAdmin.vue'),
+        },
+      ],
     },
     {
       path: '/:pathMatch(.*)*',
@@ -39,5 +66,8 @@ const router = createRouter({
   ],
   scrollBehavior: () => ({ top: 0 }),
 })
+
+// Every /admin page except the login needs a valid session.
+router.beforeEach((to) => adminGuard(to))
 
 export default router

@@ -83,3 +83,32 @@ export interface ProductDetail extends ProductSummary {
   description: string
   ingredients: string
 }
+
+// Admin responses (backend/app/catalog/schemas.py).
+export interface ProductAdmin extends ProductDetail {
+  published: boolean
+  position: number
+  category_id: number
+  tag_ids: number[]
+}
+
+export interface CategoryAdmin extends Category {
+  position: number
+}
+
+export interface TagAdmin extends Tag {
+  id: number
+}
+
+export interface ProductPayload {
+  name: string
+  description: string
+  price_cents: number
+  portion: string
+  ingredients: string
+  category_id: number
+  tag_ids: number[]
+  allergen_codes: string[]
+  featured: boolean
+  published: boolean
+}
