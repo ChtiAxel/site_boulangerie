@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { ApiError, api } from '@/api/client'
@@ -51,6 +52,7 @@ function pickFile(w: VueWrapper, file: File) {
 
 describe('ProductForm', () => {
   beforeEach(() => {
+    setActivePinia(createPinia())
     document.body.innerHTML = ''
     URL.createObjectURL = vi.fn(() => 'blob:preview')
     URL.revokeObjectURL = vi.fn()
@@ -161,5 +163,27 @@ describe('ProductForm', () => {
     expect(w.get('img.preview').attributes('src')).toBe('blob:preview')
     w.unmount()
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:preview')
+  })
+
+  it('disables the credit until a photo is picked, with a hint', async () => {
+    const { w } = await mountForm('/admin/produits/7')
+    const credit = w.get('#credit')
+    expect(credit.attributes('disabled')).toBeDefined()
+    expect(w.get('#credit-hint').text()).toBe('Le crédit s’enregistre avec une nouvelle photo.')
+    await pickFile(w, new File(['x'], 'a.jpg', { type: 'image/jpeg' }))
+    expect(w.get('#credit').attributes('disabled')).toBeUndefined()
+  })
+
+  it('moves to the edit URL after a successful creation when the photo upload fails', async () => {
+    vi.spyOn(api, 'send').mockResolvedValue(admin({ id: 9 }) as never)
+    vi.spyOn(api, 'upload').mockRejectedValue(new ApiError(415, 'Format non pris en charge'))
+    const { w, router } = await mountForm('/admin/produits/nouveau')
+    await w.get('#name').setValue('Baguette')
+    await w.get('#price').setValue('1,30')
+    await pickFile(w, new File(['x'], 'a.jpg', { type: 'image/jpeg' }))
+    await w.get('form').trigger('submit')
+    await flushPromises()
+    expect(router.currentRoute.value.path).toBe('/admin/produits/9')
+    expect(w.get('[role=status]').text()).toContain('photo')
   })
 })

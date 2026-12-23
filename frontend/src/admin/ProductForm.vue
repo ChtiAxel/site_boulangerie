@@ -155,7 +155,12 @@ async function submit() {
       if (!unauthorized(e)) error.value = detail(e)
       return
     }
+    const created = !productId.value
     productId.value = saved.id
+    if (created) {
+      // A reload or a retry now edits this product instead of duplicating it.
+      await router.replace(`/admin/produits/${saved.id}`)
+    }
     if (file.value) {
       const body = new FormData()
       body.append('file', file.value)
@@ -191,7 +196,9 @@ async function submit() {
       <div role="alert">
         <p v-if="error" class="admin-error">{{ error }}</p>
       </div>
-      <p v-if="notice" class="admin-ok" role="status">{{ notice }}</p>
+      <div role="status" aria-live="polite">
+        <p v-if="notice" class="admin-ok">{{ notice }}</p>
+      </div>
 
       <div class="field wide">
         <label for="name">Nom</label>
@@ -322,7 +329,15 @@ async function submit() {
             </div>
             <div class="field">
               <label for="credit">Crédit photo (facultatif)</label>
-              <input id="credit" v-model="form.credit" type="text" maxlength="255" />
+              <input
+                id="credit"
+                v-model="form.credit"
+                type="text"
+                maxlength="255"
+                :disabled="!file"
+                aria-describedby="credit-hint"
+              />
+              <p id="credit-hint" class="hint">Le crédit s’enregistre avec une nouvelle photo.</p>
             </div>
           </div>
         </div>
@@ -359,6 +374,7 @@ form {
 }
 .wide,
 form > div[role='alert'],
+form > div[role='status'],
 form > p {
   grid-column: 1 / -1;
 }

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { ApiError, api } from '@/api/client'
@@ -43,6 +44,7 @@ async function mountList() {
 
 describe('ProductsAdmin', () => {
   beforeEach(() => {
+    setActivePinia(createPinia())
     document.body.innerHTML = ''
     items = [
       admin({ id: 1, name: 'Baguette', position: 0 }),

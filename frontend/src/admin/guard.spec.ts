@@ -1,3 +1,4 @@
+import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useAuthStore } from '@/stores/auth'
 import { adminGuard, safeRedirect } from './guard'
@@ -19,12 +20,18 @@ describe('safeRedirect', () => {
 describe('adminGuard', () => {
   beforeEach(() => {
     vi.restoreAllMocks()
-    useAuthStore().email = null
+    setActivePinia(createPinia())
   })
 
   it('ignores public routes without calling the API', async () => {
     const check = vi.spyOn(useAuthStore(), 'check')
     expect(await adminGuard(to('/produits'))).toBe(true)
+    expect(check).not.toHaveBeenCalled()
+  })
+
+  it('treats /adminx as a public path', async () => {
+    const check = vi.spyOn(useAuthStore(), 'check')
+    expect(await adminGuard(to('/adminx'))).toBe(true)
     expect(check).not.toHaveBeenCalled()
   })
 

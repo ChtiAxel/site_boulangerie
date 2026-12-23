@@ -269,20 +269,22 @@ async function confirmDelete() {
                 </button>
               </td>
               <td class="c-actions">
-                <RouterLink
-                  :to="`/admin/produits/${p.id}`"
-                  class="admin-btn secondary"
-                  :aria-label="`Modifier ${p.name}`"
-                  >Modifier</RouterLink
-                >
-                <button
-                  type="button"
-                  class="admin-btn danger secondary"
-                  :aria-label="`Supprimer ${p.name}`"
-                  @click="askDelete(p, $event)"
-                >
-                  Supprimer
-                </button>
+                <div class="actions-wrap">
+                  <RouterLink
+                    :to="`/admin/produits/${p.id}`"
+                    class="admin-btn secondary"
+                    :aria-label="`Modifier ${p.name}`"
+                    >Modifier</RouterLink
+                  >
+                  <button
+                    type="button"
+                    class="admin-btn danger secondary"
+                    :aria-label="`Supprimer ${p.name}`"
+                    @click="askDelete(p, $event)"
+                  >
+                    Supprimer
+                  </button>
+                </div>
               </td>
             </tr>
           </tbody>
@@ -370,6 +372,7 @@ th.c-actions-h {
 }
 th {
   padding: var(--space-2);
+  font-family: var(--font-text);
   text-align: left;
   font-size: 0.8125rem;
   font-weight: 600;
@@ -465,7 +468,7 @@ td.c-price {
   opacity: 0.35;
   cursor: not-allowed;
 }
-.c-actions {
+.actions-wrap {
   display: flex;
   gap: var(--space-2);
 }

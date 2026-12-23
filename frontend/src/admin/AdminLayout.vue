@@ -8,14 +8,18 @@ import './admin.css'
 const auth = useAuthStore()
 const router = useRouter()
 const leaving = ref(false)
+const logoutError = ref('')
 
 async function logout() {
   leaving.value = true
+  logoutError.value = ''
   try {
     await auth.logout()
+    await router.push(LOGIN_PATH)
+  } catch {
+    logoutError.value = 'La déconnexion a échoué. Vérifiez votre connexion puis réessayez.'
   } finally {
     leaving.value = false
-    await router.push(LOGIN_PATH)
   }
 }
 </script>
@@ -37,6 +41,9 @@ async function logout() {
         </button>
       </div>
     </header>
+    <div role="alert" class="logout-msg">
+      <p v-if="logoutError" class="admin-error">{{ logoutError }}</p>
+    </div>
     <div class="admin-body">
       <RouterView />
     </div>

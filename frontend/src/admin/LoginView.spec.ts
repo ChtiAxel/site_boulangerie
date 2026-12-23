@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { flushPromises, mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createPinia, setActivePinia } from 'pinia'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { ApiError, api } from '@/api/client'
-import { useAuthStore } from '@/stores/auth'
 import LoginView from './LoginView.vue'
 
 async function mountAt(url: string) {
@@ -27,10 +27,8 @@ async function fill(w: Awaited<ReturnType<typeof mountAt>>['w']) {
 }
 
 describe('LoginView', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-    useAuthStore().email = null
-  })
+  beforeEach(() => setActivePinia(createPinia()))
+  afterEach(() => vi.restoreAllMocks())
 
   it('has labelled fields', async () => {
     const { w } = await mountAt('/admin/connexion')

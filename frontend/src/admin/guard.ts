@@ -13,7 +13,7 @@ export function safeRedirect(value: unknown): string | null {
 export async function adminGuard(
   to: Pick<RouteLocationNormalized, 'path' | 'fullPath'>,
 ): Promise<true | RouteLocationRaw> {
-  if (!to.path.startsWith('/admin')) return true
+  if (!/^\/admin(\/|$)/.test(to.path)) return true
   const logged = await useAuthStore().check()
   if (to.path === LOGIN_PATH) return logged ? { path: HOME_PATH } : true
   return logged ? true : { path: LOGIN_PATH, query: { redirect: to.fullPath } }

@@ -1,3 +1,4 @@
+import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, api } from '@/api/client'
 import { useAuthStore } from './auth'
@@ -5,7 +6,7 @@ import { useAuthStore } from './auth'
 describe('auth store', () => {
   beforeEach(() => {
     vi.restoreAllMocks()
-    useAuthStore().email = null
+    setActivePinia(createPinia())
   })
 
   it('check() is false on a 401', async () => {
@@ -42,11 +43,19 @@ describe('auth store', () => {
     expect(auth.email).toBeNull()
   })
 
-  it('logout() clears the e-mail even if the API fails', async () => {
-    vi.spyOn(api, 'send').mockRejectedValue(new ApiError(0, 'réseau'))
+  it('logout() clears the e-mail on success', async () => {
+    vi.spyOn(api, 'send').mockResolvedValue(null as never)
     const auth = useAuthStore()
     auth.email = 'a@b.example'
     await auth.logout()
     expect(auth.email).toBeNull()
+  })
+
+  it('logout() throws and keeps the session when the API fails', async () => {
+    vi.spyOn(api, 'send').mockRejectedValue(new ApiError(0, 'réseau'))
+    const auth = useAuthStore()
+    auth.email = 'a@b.example'
+    await expect(auth.logout()).rejects.toMatchObject({ status: 0 })
+    expect(auth.email).toBe('a@b.example')
   })
 })
