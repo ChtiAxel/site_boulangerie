@@ -62,3 +62,30 @@ export function weekdayOf(iso: string): number {
   const { y, m, d } = split(iso)
   return (new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7
 }
+
+/** Today's calendar day in Paris, "YYYY-MM-DD". */
+export function todayParis(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Paris',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(now)
+}
+
+/** First problem found in a day's slots, in French, or null when they are fine. */
+export function slotsProblem(slots: Slot[]): string | null {
+  if (slots.some((s) => !s.opens || !s.closes)) {
+    return 'Renseignez l’heure d’ouverture et de fermeture.'
+  }
+  if (slots.some((s) => s.opens >= s.closes)) {
+    return 'L’heure d’ouverture doit précéder l’heure de fermeture.'
+  }
+  const ordered = [...slots].sort((a, b) => a.opens.localeCompare(b.opens))
+  for (let i = 1; i < ordered.length; i++) {
+    if (ordered[i].opens < ordered[i - 1].closes) {
+      return 'Les deux plages horaires se chevauchent.'
+    }
+  }
+  return null
+}
