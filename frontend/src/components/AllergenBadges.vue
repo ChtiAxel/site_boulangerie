@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import type { Allergen } from '@/api/types'
 
-defineProps<{ allergens: Allergen[] }>()
+defineProps<{ allergens: Allergen[]; bare?: boolean }>()
 </script>
 
 <template>
   <p v-if="allergens.length" class="allergens">
-    <span class="lead">Contient</span>
+    <span v-if="!bare" class="lead">Contient</span>
     <span v-for="a in allergens" :key="a.code" class="badge">{{ a.name }}</span>
   </p>
 </template>
