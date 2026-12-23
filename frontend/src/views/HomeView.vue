@@ -66,7 +66,12 @@ onMounted(async () => {
   <div class="home">
     <DevantureHero :photo="heroPhoto" @showcase="goToShowcase" />
 
-    <section id="vitrine" class="vitrine" aria-labelledby="vitrine-titre">
+    <section
+      id="vitrine"
+      class="vitrine"
+      aria-labelledby="vitrine-titre"
+      :aria-busy="showcaseState === 'loading' ? 'true' : undefined"
+    >
       <header class="section-head">
         <h2 id="vitrine-titre" ref="showcaseTitle" tabindex="-1">La vitrine du jour</h2>
         <p v-if="todayDate" class="date">{{ todayDate }}</p>
@@ -77,6 +82,7 @@ onMounted(async () => {
           <PriceTag :product="p" />
         </li>
       </ul>
+      <p v-else-if="showcaseState === 'loading'" class="notice">Chargement de la vitrine…</p>
       <p v-else-if="showcaseState === 'ready'" class="notice">
         Aucun produit en vitrine pour le moment.
         <RouterLink to="/produits">Voir tous nos produits</RouterLink>

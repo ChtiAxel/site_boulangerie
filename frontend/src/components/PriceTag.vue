@@ -18,7 +18,7 @@ const price = computed(() => splitPrice(props.product.price_cents))
       <ProductPhoto
         v-if="product.photo"
         :photo="product.photo"
-        :alt="product.name"
+        :alt="''"
         sizes="(min-width: 60rem) 22rem, (min-width: 40rem) 30vw, 46vw"
       />
       <span v-else class="no-photo" aria-hidden="true">{{ product.name.charAt(0) }}</span>

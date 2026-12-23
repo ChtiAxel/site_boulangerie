@@ -31,7 +31,15 @@ describe('PriceTag', () => {
       '/m/a-480.webp 480w, /m/a-960.webp 960w, /m/a-1600.webp 1600w',
     )
     expect(img.attributes('loading')).toBe('lazy')
-    expect(img.attributes('alt')).toBe('Baguette tradition')
+    // decorative: the visible name already labels the link
+    expect(img.attributes('alt')).toBe('')
+  })
+
+  it('names the product once in the link text', () => {
+    const w = mountTag(product())
+    const imgAlt = w.find('img').attributes('alt') ?? ''
+    const name = 'Baguette tradition'
+    expect(`${imgAlt} ${w.text()}`.split(name).length - 1).toBe(1)
   })
 
   it('marks a sold-out product', () => {

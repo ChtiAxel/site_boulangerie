@@ -43,6 +43,7 @@ main:focus {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  min-height: 100svh;
 }
 #app > main {
   flex: 1 0 auto;

@@ -104,6 +104,19 @@ describe('HomeView', () => {
     expect(w.find('.today-hours').text()).toContain('Noël')
   })
 
+  it('shows a busy loading message while the showcase loads', async () => {
+    vi.spyOn(api, 'get').mockImplementation(() => new Promise(() => {}))
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/:p(.*)*', component: { template: '<div />' } }],
+    })
+    await router.push('/')
+    const w = mount(HomeView, { global: { plugins: [router] } })
+    await flushPromises()
+    expect(w.find('#vitrine').attributes('aria-busy')).toBe('true')
+    expect(w.find('#vitrine').text()).toContain('Chargement de la vitrine…')
+  })
+
   it('shows a message when the showcase is empty or fails', async () => {
     mockApi({ '/showcase': [] })
     let w = await mountHome()
