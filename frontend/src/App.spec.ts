@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
-import { flushPromises, mount } from '@vue/test-utils'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { api } from '@/api/client'
 import App from './App.vue'
 
 const Page = { template: '<h1>Page</h1>' }
+
+const wrappers: VueWrapper[] = []
 
 async function mountAt(path: string) {
   const router = createRouter({
@@ -15,11 +17,16 @@ async function mountAt(path: string) {
   await router.push(path)
   await router.isReady()
   const w = mount(App, { global: { plugins: [router] }, attachTo: document.body })
+  wrappers.push(w)
   await flushPromises()
   return { w, router }
 }
 
 describe('App layout', () => {
+  afterEach(() => {
+    wrappers.splice(0).forEach((w) => w.unmount())
+    document.body.className = ''
+  })
   beforeEach(() => {
     document.body.innerHTML = ''
     vi.spyOn(api, 'get').mockImplementation(async (path: string) => {
@@ -54,6 +61,41 @@ describe('App layout', () => {
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
     await flushPromises()
     expect(btn.attributes('aria-expanded')).toBe('false')
+  })
+
+  it('Escape returns focus to the toggle', async () => {
+    const { w } = await mountAt('/')
+    const btn = w.find('button.menu-toggle')
+    await btn.trigger('click')
+    ;(w.find('nav a').element as HTMLElement).focus()
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await flushPromises()
+    expect(document.activeElement).toBe(btn.element)
+  })
+
+  it('releases the scroll lock when the viewport widens past the breakpoint', async () => {
+    let onChange: ((e: { matches: boolean }) => void) | undefined
+    vi.stubGlobal('matchMedia', (q: string) => ({
+      matches: true,
+      media: q,
+      addEventListener: (_: string, cb: typeof onChange) => (onChange = cb),
+      removeEventListener: () => {},
+    }))
+    const { w } = await mountAt('/')
+    const btn = w.find('button.menu-toggle')
+    await btn.trigger('click')
+    expect(document.body.classList.contains('menu-open')).toBe(true)
+    onChange?.({ matches: false })
+    await flushPromises()
+    expect(btn.attributes('aria-expanded')).toBe('false')
+    expect(document.body.classList.contains('menu-open')).toBe(false)
+    vi.unstubAllGlobals()
+  })
+
+  it('shows the open status in the bar, outside the collapsible menu', async () => {
+    const { w } = await mountAt('/')
+    expect(w.find('.bar > .open-status').exists()).toBe(true)
+    expect(w.find('.menu .open-status').exists()).toBe(false)
   })
 
   it('menu closes on navigation', async () => {

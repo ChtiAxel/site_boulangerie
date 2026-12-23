@@ -4,17 +4,32 @@ import { useRoute } from 'vue-router'
 import OpenStatus from './OpenStatus.vue'
 
 const open = ref(false)
+const toggle = ref<HTMLButtonElement | null>(null)
+const BREAKPOINT = '(max-width: 52rem)'
+let mq: MediaQueryList | undefined
 const route = useRoute()
 
 watch(() => route.fullPath, () => (open.value = false))
 watch(open, (v) => document.body.classList.toggle('menu-open', v))
 
 function onKey(e: KeyboardEvent) {
-  if (e.key === 'Escape') open.value = false
+  if (e.key === 'Escape' && open.value) {
+    open.value = false
+    toggle.value?.focus()
+  }
 }
-onMounted(() => document.addEventListener('keydown', onKey))
+// Widening past the breakpoint hides the toggle: close so the scroll lock cannot stay.
+function onBreakpoint(e: { matches: boolean }) {
+  if (!e.matches) open.value = false
+}
+onMounted(() => {
+  document.addEventListener('keydown', onKey)
+  mq = window.matchMedia?.(BREAKPOINT)
+  mq?.addEventListener('change', onBreakpoint)
+})
 onUnmounted(() => {
   document.removeEventListener('keydown', onKey)
+  mq?.removeEventListener('change', onBreakpoint)
   document.body.classList.remove('menu-open')
 })
 </script>
@@ -23,7 +38,9 @@ onUnmounted(() => {
   <header class="site-header">
     <div class="bar">
       <RouterLink to="/" class="brand">Au Pain de Dunkerque</RouterLink>
+      <OpenStatus />
       <button
+        ref="toggle"
         type="button"
         class="menu-toggle"
         :aria-expanded="open ? 'true' : 'false'"
@@ -39,7 +56,6 @@ onUnmounted(() => {
           <RouterLink to="/la-maison">La maison</RouterLink>
           <RouterLink to="/infos">Infos pratiques</RouterLink>
         </nav>
-        <OpenStatus />
       </div>
     </div>
   </header>
@@ -69,8 +85,15 @@ onUnmounted(() => {
   color: var(--gold);
   text-decoration: none;
   line-height: 1.1;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+}
+.bar > .open-status {
+  order: 2;
 }
 .menu {
+  order: 1;
   display: flex;
   flex: 1;
   align-items: center;
@@ -153,6 +176,15 @@ nav a.router-link-active {
   .brand {
     position: relative;
     z-index: 2;
+    margin-right: auto;
+  }
+  .bar {
+    gap: var(--space-3);
+  }
+  .bar > .open-status {
+    position: relative;
+    z-index: 2;
+    order: 0;
   }
   .menu {
     display: none;
