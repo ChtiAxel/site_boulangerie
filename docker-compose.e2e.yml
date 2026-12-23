@@ -1,0 +1,11 @@
+# Isolated stack for end-to-end tests, run next to the dev stack:
+#   docker compose -p boulangerie_e2e -f docker-compose.yml -f docker-compose.e2e.yml up -d --build
+# Own project name => own containers, network and volumes (pgdata, media).
+# Only the host ports change; the database is never published.
+services:
+  api:
+    ports: !override
+      - "8001:8000"
+  web:
+    ports: !override
+      - "5174:5173"
