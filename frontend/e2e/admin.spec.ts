@@ -19,10 +19,14 @@ function fromExample(key: string): string {
 // that cannot reach docker: set it to an empty string and reset beforehand).
 const DEFAULT_RESET = 'docker compose exec -T api python -m app.cli reset-demo'
 
-test.beforeAll(() => {
+function resetDemo() {
   const cmd = process.env.E2E_RESET_CMD ?? DEFAULT_RESET
   if (cmd) execSync(cmd, { cwd: resolve(here, '../..'), stdio: 'inherit' })
-})
+}
+
+test.beforeAll(resetDemo)
+// Do not leave the sold-out croissant behind for other specs or the dev stack.
+test.afterAll(resetDemo)
 
 test('baker marks the croissant sold out; the public home shows it', async ({ page }) => {
   await page.goto('/admin/connexion')
@@ -35,7 +39,12 @@ test('baker marks the croissant sold out; the public home shows it', async ({ pa
     name: 'Épuisé aujourd’hui : Croissant au beurre',
   })
   await expect(toggle).toHaveAttribute('aria-checked', 'false')
+  // The switch is optimistic: wait for the PUT to finish before leaving the page.
+  const saved = page.waitForResponse(
+    (r) => r.url().includes('/sold-out') && r.request().method() === 'PUT' && r.ok(),
+  )
   await toggle.click()
+  await saved
   await expect(toggle).toHaveAttribute('aria-checked', 'true')
 
   await page.goto('/')

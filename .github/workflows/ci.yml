@@ -65,10 +65,12 @@ jobs:
         run: cp .env.example .env
       - name: Start the stack
         run: docker compose up -d --build
-      - name: Wait for the API
+      - name: Wait for the API and the site
         run: |
           for _ in $(seq 60); do
-            curl -sf http://localhost:8000/api/health && exit 0
+            if curl -sf http://localhost:8000/api/health && curl -sf http://localhost:5173/ > /dev/null; then
+              exit 0
+            fi
             sleep 2
           done
           docker compose logs

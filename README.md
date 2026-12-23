@@ -101,10 +101,27 @@ npx playwright install chromium
 npx playwright test
 ```
 
-Variables utiles : `E2E_BASE_URL` (par défaut `http://localhost:5173`) pour viser un autre site, et `E2E_RESET_CMD` pour changer la commande de remise à zéro. Pour ne pas toucher à la pile de développement, une pile isolée existe : `docker-compose.e2e.yml` (ports 5174 et 8001, volumes propres) :
+Variables utiles : `E2E_BASE_URL` (par défaut `http://localhost:5173`) pour viser un autre site, et `E2E_RESET_CMD` pour changer la commande de remise à zéro. Attention : par défaut, la remise à zéro vise la pile de développement (`docker compose exec`, projet courant), avant et après le test de l'espace boulanger.
+
+Pour ne pas toucher à la pile de développement, une pile isolée existe : `docker-compose.e2e.yml` (ports 5174 et 8001, volumes propres, projet `boulangerie_e2e`). Elle utilise `!override`, qui demande une version récente de Docker Compose v2.
 
 ```powershell
 docker compose -p boulangerie_e2e -f docker-compose.yml -f docker-compose.e2e.yml up -d --build
+```
+
+Puis lancer les tests contre cette pile, avec sa propre remise à zéro :
+
+```powershell
+cd frontend
+$env:E2E_BASE_URL = "http://localhost:5174"
+$env:E2E_RESET_CMD = "docker compose -p boulangerie_e2e exec -T api python -m app.cli reset-demo"
+npx playwright test
+```
+
+Supprimer la pile isolée (et ses volumes) :
+
+```powershell
+docker compose -p boulangerie_e2e -f docker-compose.yml -f docker-compose.e2e.yml down -v
 ```
 
 L'intégration continue (`.github/workflows/ci.yml`) lance trois jobs : `api` (ruff, pytest), `web` (ESLint, typecheck, Vitest, build) et `e2e` (pile Compose complète puis Playwright).

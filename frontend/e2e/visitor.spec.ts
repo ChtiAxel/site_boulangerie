@@ -48,7 +48,9 @@ test('catalogue: « Sans gluten » filters the list and the URL', async ({ page 
   await page.getByRole('button', { name: 'Sans gluten' }).click()
   await page.getByRole('button', { name: 'Sans soja' }).click()
   await expect(page).toHaveURL(/without=soja/)
-  await expect(results.locator('.price-tag').first()).toBeVisible()
-  expect(await results.locator('.price-tag').count()).toBeLessThan(before)
+  // The previous list stays on screen while the next one loads: poll, do not count once.
+  await expect.poll(() => results.locator('.price-tag').count()).toBeGreaterThan(0)
+  await expect.poll(() => results.locator('.price-tag').count()).toBeLessThan(before)
+  await expect(results).not.toHaveAttribute('aria-busy', 'true')
   await expect(results.locator('.badge', { hasText: 'Soja' })).toHaveCount(0)
 })
