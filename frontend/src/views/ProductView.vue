@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { ApiError, api } from '@/api/client'
 import type { ProductDetail } from '@/api/types'
@@ -10,14 +10,17 @@ import NotFoundView from './NotFoundView.vue'
 
 const SITE = 'Au Pain de Dunkerque'
 const route = useRoute()
+// The route record this view was mounted for: on leave, route params change before unmount.
+const own = route.matched[route.matched.length - 1]
 const item = ref<ProductDetail | null>(null)
 const state = ref<'loading' | 'ready' | 'missing' | 'error'>('loading')
 const price = computed(() => (item.value ? splitPrice(item.value.price_cents) : null))
 
 let seq = 0
 async function load() {
+  const slug = route.params.slug
+  if (typeof slug !== 'string' || !slug || !route.matched.includes(own)) return
   const mine = ++seq
-  const slug = String(route.params.slug ?? '')
   state.value = 'loading'
   item.value = null
   document.title = `Chargement — ${SITE}`
@@ -39,6 +42,8 @@ async function load() {
   }
 }
 watch(() => route.params.slug, load, { immediate: true })
+// Drop any in-flight response once the page is left.
+onBeforeUnmount(() => seq++)
 </script>
 
 <template>
@@ -97,7 +102,7 @@ watch(() => route.params.slug, load, { immediate: true })
             <span class="dot" aria-hidden="true"></span>
             {{
               item.sold_out
-                ? 'Épuisé aujourd’hui — de retour demain'
+                ? 'Épuisé aujourd’hui — revenez demain'
                 : 'Disponible aujourd’hui'
             }}
           </p>

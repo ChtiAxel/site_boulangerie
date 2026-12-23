@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { h } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { ApiError, api } from '@/api/client'
 import type { ProductDetail } from '@/api/types'
@@ -75,7 +76,7 @@ describe('ProductView', () => {
 
   it('says sold out in words and strikes the price', async () => {
     const { w } = await mountAt(detail({ sold_out: true }))
-    expect(w.text()).toContain('Épuisé aujourd’hui — de retour demain')
+    expect(w.text()).toContain('Épuisé aujourd’hui — revenez demain')
     expect(w.text()).not.toContain('Disponible aujourd’hui')
     expect(w.find('.price.is-struck').exists()).toBe(true)
   })
@@ -92,5 +93,36 @@ describe('ProductView', () => {
     const { w } = await mountAt(new ApiError(0, 'x'))
     expect(w.text()).toContain('n’a pas pu être chargé')
     expect(w.find('button').text()).toContain('Réessayer')
+  })
+
+  it('does not refetch nor retitle when leaving for the catalogue', async () => {
+    const pending: ((v: ProductDetail) => void)[] = []
+    const spy = vi
+      .spyOn(api, 'get')
+      .mockImplementation(
+        () =>
+          new Promise((resolve) => pending.push(resolve as (v: ProductDetail) => void)),
+      )
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { path: '/produits', component: { render: () => h('i') } },
+        { path: '/produits/:slug', component: ProductView },
+      ],
+    })
+    await router.push('/produits/baguette-tradition')
+    await router.isReady()
+    // Mounted outside RouterView: the view sees the route change before it is unmounted.
+    const w = mount(ProductView, { global: { plugins: [router] } })
+    await flushPromises()
+    expect(spy).toHaveBeenCalledTimes(1)
+    await router.push('/produits')
+    await flushPromises()
+    expect(spy).toHaveBeenCalledTimes(1)
+    document.title = 'Nos produits — Au Pain de Dunkerque'
+    w.unmount()
+    pending[0](detail())
+    await flushPromises()
+    expect(document.title).toBe('Nos produits — Au Pain de Dunkerque')
   })
 })

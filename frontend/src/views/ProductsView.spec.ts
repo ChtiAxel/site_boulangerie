@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { h } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { ApiError, api } from '@/api/client'
 import type { Allergen, Category, ProductSummary, Tag } from '@/api/types'
@@ -164,5 +165,27 @@ describe('ProductsView', () => {
     await w.findAll('button').find((b) => b.text() === 'Réessayer')!.trigger('click')
     await flushPromises()
     expect(spy).toHaveBeenCalledWith('/categories')
+  })
+
+  it('sets its title and does not refetch when leaving for a product', async () => {
+    const spy = mockApi()
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { path: '/produits', component: ProductsView },
+        { path: '/produits/:slug', component: { render: () => h('i') } },
+      ],
+    })
+    await router.push('/produits')
+    await router.isReady()
+    // Mounted outside RouterView: it stays alive, as it does while the route changes on leave.
+    mount(ProductsView, { global: { plugins: [router] } })
+    await flushPromises()
+    expect(document.title).toBe('Nos produits — Au Pain de Dunkerque')
+    const calls = () => spy.mock.calls.filter(([p]) => p === '/products').length
+    expect(calls()).toBe(1)
+    await router.push('/produits/baguette')
+    await flushPromises()
+    expect(calls()).toBe(1)
   })
 })

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ApiError, api } from '@/api/client'
 import type { Allergen, Category, ProductSummary, Tag } from '@/api/types'
@@ -9,6 +9,10 @@ import { type Filters, filtersFromQuery, filtersToQuery } from '@/lib/filters'
 
 const route = useRoute()
 const router = useRouter()
+// The route record this view was mounted for: on leave, the URL changes before unmount.
+const own = route.matched[route.matched.length - 1]
+
+document.title = 'Nos produits — Au Pain de Dunkerque'
 
 const categories = ref<Category[]>([])
 const tags = ref<Tag[]>([])
@@ -62,6 +66,7 @@ function reset() {
 
 let seq = 0
 async function load() {
+  if (!route.matched.includes(own)) return
   const mine = ++seq
   state.value = 'loading'
   staleFilter.value = false
@@ -97,6 +102,8 @@ async function loadReference() {
 void loadReference()
 // Filters live in the URL: any change (button, back button, shared link) refetches.
 watch(() => route.fullPath, load, { immediate: true })
+// Drop any in-flight response once the page is left.
+onBeforeUnmount(() => seq++)
 </script>
 
 <template>
