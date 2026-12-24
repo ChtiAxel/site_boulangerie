@@ -1,0 +1,159 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--green);
+  font-family: var(--font-text);
+  font-size: var(--text-base);
+  line-height: 1.55;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+h1 {
+  font-size: var(--text-2xl);
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Gold display title flanked by thin gold rules, as on the shop-window bands. */
+.band-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  color: var(--gold);
+  font-size: var(--text-3xl);
+  text-align: center;
+}
+.band-title::before,
+.band-title::after {
+  content: '';
+  flex: none;
+  width: clamp(1.5rem, 6vw, 5rem);
+  height: 1px;
+  background: currentColor;
+}
+@media (max-width: 30rem) {
+  .band-title {
+    font-size: 2.25rem;
+  }
+  .band-title::before,
+  .band-title::after {
+    display: none;
+  }
+}
+
+/* Small-caps line under a band title. */
+.band-lead {
+  margin: 0;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.16em;
+  font-size: var(--text-lg);
+  text-align: center;
+}
+
+/* Photo in a double gold frame; the photo zooms slightly on hover. */
+.gold-frame {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--gold);
+  outline: 1px solid color-mix(in srgb, var(--gold) 60%, transparent);
+  outline-offset: 5px;
+  background: color-mix(in srgb, var(--cream) 8%, var(--green));
+}
+.gold-frame img {
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@media (hover: hover) {
+  .gold-frame:hover img {
+    transform: scale(1.03);
+  }
+}
+
+/* Gold button and its outlined variant. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap);
+  padding: 0 var(--space-5);
+  border: 1px solid var(--gold);
+  background: var(--gold);
+  color: var(--green);
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.12s ease;
+}
+.btn.ghost {
+  background: transparent;
+  color: inherit;
+}
+.btn:active {
+  transform: translateY(1px) scale(0.98);
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn:active,
+  .gold-frame:hover img {
+    transform: none;
+  }
+}
